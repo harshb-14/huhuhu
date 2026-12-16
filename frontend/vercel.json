@@ -9,6 +9,10 @@
       "destination": "https://api.huhuhu.in/api/sitemap.xml"
     },
     {
+      "source": "/api/(.*)",
+      "destination": "https://huhuhu-ljkh.onrender.com/api/$1"
+    },
+    {
       "source": "/((?!static/|favicon|logo).*)",
       "destination": "/index.html"
     }
