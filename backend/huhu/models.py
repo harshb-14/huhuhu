@@ -1,4 +1,4 @@
-from typing import Annotated, Dict, List, Optional
+from typing import Annotated, Dict, List, Literal, Optional
 from pydantic import EmailStr, BaseModel, Field, field_validator
 
 
@@ -27,6 +27,25 @@ class ProductIn(BaseModel):
     story: str = ""
     description: str = ""
     active: bool = True
+
+
+class QikinkDesign(BaseModel):
+    code: str = Field(min_length=1, max_length=40)
+    placement: Literal["fr", "bk", "lp", "rp", "rs", "ls"] = "fr"
+    width_inches: float = Field(0, ge=0, le=16)
+    height_inches: float = Field(0, ge=0, le=20)
+    design_link: str = Field("", pattern=r"^(https://.+)?$", max_length=500)
+    mockup_link: str = Field(pattern=r"^https://.+", max_length=500)
+
+
+class QikinkCfg(BaseModel):
+    """How one product is made at Qikink. SKU = sku_prefix-colour_code-size unless `skus` overrides a colour/size."""
+    sku_prefix: str = Field("", max_length=40)
+    color_codes: Dict[str, str] = {}
+    skus: Dict[str, str] = {}
+    my_products: bool = False
+    print_type_id: int = 1
+    designs: List[QikinkDesign] = Field(default_factory=list, max_length=6)
 
 
 class CollectionIn(BaseModel):

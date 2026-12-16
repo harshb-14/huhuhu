@@ -161,7 +161,7 @@ async def track_order(order_number: str = Query(max_length=20), phone: str = Que
         except HTTPException:
             events = []
     return {"order_number": o["order_number"], "status": o["status"], "created_at": o["created_at"], "awb": o.get("awb"),
-            "courier": o.get("courier"), "items": [{"name": i["name"], "image": i["image"], "qty": i["qty"]} for i in o["items"]], "events": events}
+            "courier": o.get("courier"), "tracking_link": o.get("tracking_link"), "items": [{"name": i["name"], "image": i["image"], "qty": i["qty"]} for i in o["items"]], "events": events}
 
 
 @router.get("/sitemap.xml")

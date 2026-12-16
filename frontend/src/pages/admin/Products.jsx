@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback } from "react";
-import { Plus, Pencil, Archive, Trash2 } from "lucide-react";
+import { Plus, Pencil, Archive, Factory, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { cdn, inr, totalStock, vkey } from "@/lib/format";
 import { H } from "./Overview";
 import ImageInput from "./ImageInput";
+import QikinkConfig from "./QikinkConfig";
 
 const TAGS = ["launch", "trending", "meme", "couple", "new"];
 const ALL_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
@@ -92,6 +93,7 @@ export default function Products() {
   const [list, setList] = useState([]);
   const [cols, setCols] = useState([]);
   const [edit, setEdit] = useState(null);
+  const [qk, setQk] = useState(null);
   const load = useCallback(() => api("get", "/admin/products").then(setList), [api]);
   useEffect(() => { load(); api("get", "/admin/collections").then(setCols); }, [load, api]);
   const save = async (body) => {
@@ -121,6 +123,7 @@ export default function Products() {
                 <td className="font-mono text-zinc-600">{p.sold}</td>
                 <td>{p.active === false ? <span className="chip text-zinc-400">Archived</span> : <span className="chip text-green-600">Live</span>}</td>
                 <td className="pr-3 whitespace-nowrap">
+                  <button data-testid={`qikink-product-${p.slug}`} aria-label="Qikink settings" onClick={() => setQk(p)} className="p-2 hover:text-[var(--brand)]"><Factory size={15} /></button>
                   <button data-testid={`edit-product-${p.slug}`} aria-label="Edit" onClick={() => setEdit({ ...EMPTY, ...p })} className="p-2 hover:text-[var(--brand)]"><Pencil size={15} /></button>
                   {p.active !== false && <button data-testid={`archive-product-${p.slug}`} aria-label="Archive" onClick={() => archive(p)} className="p-2 hover:text-[var(--brand)]"><Archive size={15} /></button>}
                 </td>
@@ -129,6 +132,12 @@ export default function Products() {
           </tbody>
         </table>
       </div>
+      <Dialog open={!!qk} onOpenChange={(o) => !o && setQk(null)}>
+        <DialogContent className="bg-white max-w-2xl">
+          <DialogTitle className="font-display text-2xl uppercase">Qikink · {qk?.name}</DialogTitle>
+          {qk && <QikinkConfig product={qk} onClose={() => setQk(null)} />}
+        </DialogContent>
+      </Dialog>
       <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
         <DialogContent className="bg-white max-w-3xl">
           <DialogTitle className="font-display text-2xl uppercase">{edit?.id ? "Edit product" : "New product"}</DialogTitle>

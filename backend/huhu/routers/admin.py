@@ -7,9 +7,9 @@ from pymongo import ReturnDocument
 
 from ..auth import IN_ENV, ROLES, TEAM, admin_only, effective_role, team_only
 from ..db import db, now_iso
-from ..models import InviteIn, StockIn, CollectionIn, ComboIn, CouponIn, ProductIn, RoleIn, SettingsIn, StatusIn
+from ..models import InviteIn, QikinkCfg, StockIn, CollectionIn, ComboIn, CouponIn, ProductIn, RoleIn, SettingsIn, StatusIn
 from ..seed import THEMES
-from ..services import email as mail, media, notify, payments, shiprocket
+from ..services import email as mail, media, notify, fulfilment, payments, qikink, shiprocket
 from .orders import reserve, restock
 from .store import get_settings
 
@@ -33,7 +33,7 @@ async def stats():
             "top": await db.products.find(live, {"_id": 0, "name": 1, "sold": 1, "images": 1}).sort("sold", -1).limit(5).to_list(5),
             "recent": await db.orders.find(placed, {"_id": 0}).sort("created_at", -1).limit(6).to_list(6),
             "carts": await db.carts.count_documents({"items.0": {"$exists": True}}),
-            "integrations": {"razorpay": payments.client() is not None, "shiprocket": shiprocket.enabled(),
+            "integrations": {"razorpay": payments.client() is not None, "shiprocket": shiprocket.enabled(), "qikink": qikink.enabled() and qikink.env_name(),
                              "email": mail.enabled(), "uploads": media.enabled()}}
 
 
@@ -144,6 +144,46 @@ async def ship(oid: str, bg: BackgroundTasks):
     if res["status"] == "shipped":
         bg.add_task(notify.order_email, res, "shipped")
     return res
+
+
+# ---- qikink fulfilment
+@router.get("/admin/qikink/status", dependencies=ADMIN)
+async def qikink_status():
+    return {"connected": qikink.enabled(), "env": qikink.env_name(), "auto_send": qikink.auto_send(), "states": qikink.STATES,
+            "needs_attention": await db.orders.count_documents({"$or": [{"fulfilment.state": "failed"}, {"fulfilment.attention": {"$ne": None, "$exists": True}}], "status": {"$ne": "cancelled"}})}
+
+
+@router.get("/admin/products/{pid}/qikink", dependencies=ADMIN)
+async def get_qikink_cfg(pid: str):
+    return await db.fulfilment_config.find_one({"product_id": pid}, {"_id": 0}) or {"product_id": pid, **QikinkCfg().model_dump()}
+
+
+@router.put("/admin/products/{pid}/qikink", dependencies=ADMIN)
+async def put_qikink_cfg(pid: str, body: QikinkCfg):
+    if not await db.products.find_one({"id": pid}, {"_id": 1}):
+        raise HTTPException(404, "Product not found")
+    d = {**body.model_dump(), "product_id": pid, "updated_at": now_iso()}
+    await db.fulfilment_config.update_one({"product_id": pid}, {"$set": d}, upsert=True)
+    return d
+
+
+@router.post("/admin/orders/{oid}/qikink")
+async def send_to_qikink(oid: str):
+    try:
+        return await fulfilment.send(oid)
+    except qikink.QikinkError as e:
+        raise HTTPException(502 if e.retryable else 400, e.message)
+
+
+@router.post("/admin/orders/{oid}/qikink/sync")
+async def sync_from_qikink(oid: str):
+    o = await db.orders.find_one({"id": oid, "fulfilment.state": "sent"}, {"_id": 0})
+    if not o:
+        raise HTTPException(404, "This order hasn't been sent to Qikink")
+    try:
+        return await fulfilment.sync(o)
+    except qikink.QikinkError as e:
+        raise HTTPException(502 if e.retryable else 400, e.message)
 
 
 # ---- coupons

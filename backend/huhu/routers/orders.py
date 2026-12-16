@@ -10,7 +10,7 @@ from ..auth import TEAM, current_member
 from ..db import db, log, now_iso
 from ..models import OrderIn, QuoteIn, VerifyIn
 from ..security import rate_limit
-from ..services import notify, payments
+from ..services import fulfilment, notify, payments
 from ..services.invoice import build_invoice
 from ..services import campaigns as cmp
 from ..services.pricing import quote
@@ -49,6 +49,7 @@ async def after_placed(order: dict):
     if order.get("marketing") and notify.recipient(order):
         await notify.subscribe(notify.recipient(order), "checkout")
     await notify.order_email(order, "placed")
+    await fulfilment.auto_send(order)
 
 
 async def price_lines(raw: list, strict: bool = True) -> list:

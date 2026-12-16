@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { inr } from "@/lib/format";
-import { Truck } from "lucide-react";
+import { Factory, RefreshCw, Truck } from "lucide-react";
 import { H } from "./Overview";
 
 const STATUSES = ["placed", "processing", "shipped", "out_for_delivery", "delivered", "cancelled"];
@@ -17,6 +17,10 @@ export default function Orders() {
   const ship = async (o) => {
     try { const r = await api("post", `/admin/orders/${o.id}/ship`); toast.success(r.awb ? `Shipped via ${r.courier} (${r.awb})` : "Sent to Shiprocket, AWB pending"); load(); }
     catch (e) { toast.error(errMsg(e)); }
+  };
+  const qk = async (o, path, ok) => {
+    try { await api("post", `/admin/orders/${o.id}/qikink${path}`); toast.success(ok); } catch (e) { toast.error(errMsg(e)); }
+    load();
   };
   const manualAwb = async (o) => {
     const awb = window.prompt("Tracking / AWB number"); if (!awb) return;
@@ -58,13 +62,26 @@ export default function Orders() {
                     <div className="grid md:grid-cols-2 gap-6 text-sm">
                       <div>{o.items.map((i) => <p key={i.product_id + i.color + i.size}>{i.qty} × {i.name} ({i.color} / {i.size}) · {inr(i.price * i.qty)}</p>)}{o.coupon && <p className="text-green-600 mt-2">Coupon {o.coupon}: -{inr(o.discount)}</p>}</div>
                       <div className="text-zinc-600">
-                        {["placed", "processing"].includes(o.status) && (
+                        {o.payment_status === "paid" && o.fulfilment?.state !== "sent" && !["cancelled", "delivered"].includes(o.status) && (
+                          <div className="mb-3">
+                            <button data-testid={`qikink-send-${o.order_number}`} disabled={o.fulfilment?.state === "sending"} onClick={() => qk(o, "", "Sent to Qikink")} className="btn-red h-9 px-4 text-[10px] flex items-center gap-1"><Factory size={12} />{o.fulfilment?.state === "failed" ? "Retry sending to Qikink" : "Send to Qikink"}</button>
+                            {o.fulfilment?.error && <p className="text-xs text-red-600 mt-1">{o.fulfilment.error}</p>}
+                          </div>
+                        )}
+                        {o.fulfilment?.state === "sent" && (
+                          <div className="mb-3 text-xs">
+                            <p className="font-semibold text-zinc-900">Qikink #{o.fulfilment.qikink_order_id} · {o.fulfilment.qikink_status || "sent"}
+                              <button data-testid={`qikink-sync-${o.order_number}`} aria-label="Refresh from Qikink" onClick={() => qk(o, "/sync", "Status refreshed")} className="ml-2 p-1 align-middle hover:text-[var(--brand)]"><RefreshCw size={12} /></button></p>
+                            {o.fulfilment.attention && <p className="text-amber-700">{o.fulfilment.attention}</p>}
+                          </div>
+                        )}
+                        {["placed", "processing"].includes(o.status) && o.fulfilment?.state !== "sent" && (
                           <div className="flex gap-2 mb-3">
                             <button data-testid={`ship-${o.order_number}`} onClick={() => ship(o)} className="btn-red h-9 px-4 text-[10px] flex items-center gap-1"><Truck size={12} />Ship with Shiprocket</button>
                             <button data-testid={`manual-awb-${o.order_number}`} onClick={() => manualAwb(o)} className="btn-ghost h-9 px-4 text-[10px]">Enter tracking</button>
                           </div>
                         )}
-                        {o.awb && <p className="font-semibold text-zinc-900 mb-2">{o.courier} · AWB {o.awb}</p>}
+                        {o.awb && <p className="font-semibold text-zinc-900 mb-2">{o.courier} · AWB {o.awb}{o.tracking_link && <> · <a href={o.tracking_link} target="_blank" rel="noreferrer" className="underline">track</a></>}</p>}
                         {o.gift_wrap && <p data-testid={`gift-${o.order_number}`} className="font-semibold text-[var(--brand)] mb-2">{o.gift_wrap_festive ? `${o.gift_wrap_festive.toUpperCase()} ` : ""}GIFT WRAP{o.gift_card ? ` · CARD: ${o.gift_card}` : ""}{o.gift_note ? `: “${o.gift_note}”` : ""}</p>}
                         {o.address.name}, {o.address.phone}<br />{o.address.line1} {o.address.line2}<br />{o.address.city}, {o.address.state} {o.address.pincode}</div>
                     </div>

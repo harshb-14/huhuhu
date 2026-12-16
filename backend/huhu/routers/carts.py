@@ -13,7 +13,7 @@ from ..security import rate_limit
 from .orders import release_expired_holds
 from . import instagram
 from ..services import campaigns as cmp
-from ..services import notify
+from ..services import fulfilment, notify
 from ..services import templates as tpl
 from .orders import price_lines
 
@@ -162,4 +162,14 @@ async def cron_drop_alerts(request: Request, bg: BackgroundTasks):
     if not await _accept_cron(request, "drop-alerts"):
         return {"ok": True, "duplicate": True}
     bg.add_task(alert_drop_signups)
+    return {"ok": True}
+
+
+@router.post("/cron/qikink-sync")
+async def cron_qikink_sync(request: Request, bg: BackgroundTasks):
+    # Qikink has no webhooks: poll open orders, and re-send ones that failed on an outage.
+    if not await _accept_cron(request, "qikink-sync"):
+        return {"ok": True, "duplicate": True}
+    bg.add_task(fulfilment.retry_failed)
+    bg.add_task(fulfilment.sync_open)
     return {"ok": True}

@@ -21,11 +21,12 @@ const validate = (a) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email)) e.email = "We need a valid email for your receipt";
   if (a.line1.trim().length < 5) e.line1 = "Add house no. and street so the courier finds you";
   if (a.city.trim().length < 2) e.city = "City, please";
-  if (a.state.trim().length < 2) e.state = "State, please";
+  if (!STATES.includes(a.state)) e.state = "Pick your state";
   if (!/^[1-9]\d{5}$/.test(a.pincode)) e.pincode = "6-digit pincode";
   return e;
 };
 
+const STATES = ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"];
 const AUTOFILL = { name: "name", phone: "tel-national", email: "email", line1: "address-line1", line2: "address-line2", city: "address-level2", state: "address-level1", pincode: "postal-code" };
 const FIELDS = [["name", "Full name", "col-span-2"], ["phone", "10-digit mobile (for the courier)", ""], ["email", "Email (receipt + tracking)", ""], ["line1", "House no, street", "col-span-2"], ["line2", "Landmark (optional)", "col-span-2"], ["city", "City", ""], ["state", "State", ""], ["pincode", "Pincode", ""]];
 
@@ -63,7 +64,7 @@ function CheckoutForm() {
   const { user } = useUser();
   const api = useAuthedApi();
   const nav = useNavigate();
-  const [addr, setAddr] = useState(() => JSON.parse(localStorage.getItem("hu_addr") || "null") || { name: user?.fullName || "", phone: "", email: user?.primaryEmailAddress?.emailAddress || "", line1: "", line2: "", city: "", state: "", pincode: "" });
+  const [addr, setAddr] = useState(() => { const a = JSON.parse(localStorage.getItem("hu_addr") || "null"); return a ? { ...a, state: STATES.find((x) => x.toLowerCase() === String(a.state || "").trim().toLowerCase()) || "" } : { name: user?.fullName || "", phone: "", email: user?.primaryEmailAddress?.emailAddress || "", line1: "", line2: "", city: "", state: "", pincode: "" }; });
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState({});
   const [optIn, setOptIn] = useState(false);
@@ -109,11 +110,18 @@ function CheckoutForm() {
         <div className="grid grid-cols-2 gap-3">
           {FIELDS.map(([k, label, span]) => (
             <div key={k} className={span}>
-              <input data-testid={`address-${k}`} name={k} autoComplete={AUTOFILL[k]} enterKeyHint={k === "pincode" ? "done" : "next"} aria-invalid={!!errors[k]} type={k === "email" ? "email" : "text"} inputMode={k === "phone" || k === "pincode" ? "numeric" : undefined}
+              {k === "state" ? (
+                <select data-testid="address-state" name="state" autoComplete="address-level1" aria-invalid={!!errors.state} value={addr.state}
+                  onChange={(e) => { setAddr({ ...addr, state: e.target.value }); if (errors.state) setErrors({ ...errors, state: undefined }); }}
+                  className={`field h-12 w-full ${addr.state ? "" : "text-zinc-400"} ${errors.state ? "border-red-500" : ""}`}>
+                  <option value="">State</option>
+                  {STATES.map((st) => <option key={st} value={st}>{st}</option>)}
+                </select>
+              ) : <input data-testid={`address-${k}`} name={k} autoComplete={AUTOFILL[k]} enterKeyHint={k === "pincode" ? "done" : "next"} aria-invalid={!!errors[k]} type={k === "email" ? "email" : "text"} inputMode={k === "phone" || k === "pincode" ? "numeric" : undefined}
                 maxLength={k === "phone" ? 10 : k === "pincode" ? 6 : 120} value={addr[k]} placeholder={label}
                 onChange={(e) => { setAddr({ ...addr, [k]: e.target.value }); if (errors[k]) setErrors({ ...errors, [k]: undefined }); }}
                 onBlur={() => { const m = validate(addr)[k]; setErrors((x) => ({ ...x, [k]: m })); }}
-                className={`field h-12 w-full ${errors[k] ? "border-red-500 focus:border-red-600" : ""}`} />
+                className={`field h-12 w-full ${errors[k] ? "border-red-500 focus:border-red-600" : ""}`} />}
               {errors[k] && <p data-testid={`error-${k}`} className="text-xs text-red-600 mt-1">{errors[k]}</p>}
             </div>
           ))}

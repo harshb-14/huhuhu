@@ -6,6 +6,7 @@ on:
   schedule:
     - cron: "*/10 * * * *"   # drop-alerts
     - cron: "*/30 * * * *"   # abandoned-carts
+    - cron: "*/15 * * * *"   # qikink-sync
     - cron: "45 21 * * *"    # instagram-refresh, 03:15 IST
   workflow_dispatch: {}
 
@@ -22,8 +23,9 @@ jobs:
           case "$SCHEDULE" in
             "*/10 * * * *") JOB=drop-alerts ;;
             "*/30 * * * *") JOB=abandoned-carts ;;
+            "*/15 * * * *") JOB=qikink-sync ;;
             "45 21 * * *")  JOB=instagram-refresh ;;
-            *) echo "manual run: calling all jobs"; JOB="drop-alerts abandoned-carts instagram-refresh" ;;
+            *) echo "manual run: calling all jobs"; JOB="drop-alerts abandoned-carts qikink-sync instagram-refresh" ;;
           esac
           for j in $JOB; do
             curl -fsS --retry 3 --max-time 120 -X POST \

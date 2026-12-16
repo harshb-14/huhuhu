@@ -36,6 +36,7 @@ INDEXES = {
     "invites": [IndexModel([("email", ASCENDING)], unique=True, name="email")],
     "posts": [IndexModel([("slug", ASCENDING)], unique=True, name="slug"), IndexModel([("status", ASCENDING), ("published_at", DESCENDING)], name="feed")],
     "stock_alerts": [IndexModel([("product_id", ASCENDING), ("notified_at", ASCENDING)], name="product_open")],
+    "fulfilment_config": [IndexModel([("product_id", ASCENDING)], unique=True, name="product_id")],
     "cron_runs": [IndexModel([("run_id", ASCENDING)], unique=True, name="run_id")],
     "fit_shares": [IndexModel([("week", ASCENDING), ("top", ASCENDING), ("bottom", ASCENDING)], unique=True, name="week_pair"), IndexModel([("week", ASCENDING), ("count", DESCENDING)], name="week_count")],
     "fit_shares_month": [IndexModel([("month", ASCENDING), ("top", ASCENDING), ("bottom", ASCENDING)], unique=True, name="month_pair"), IndexModel([("month", ASCENDING), ("count", DESCENDING)], name="month_count")],
