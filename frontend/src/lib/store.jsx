@@ -107,14 +107,32 @@ export function StoreProvider({ children }) {
     if (open) setCartOpen(true);
   }, [setCart, setSizeMem]);
 
+  // Every removal goes through here so a mis-tap can always be undone (restores the line in its old position).
+  const removeFromCart = useCallback((key) => {
+    const at = cart.findIndex((x) => lineKey(x) === key);
+    if (at < 0) return;
+    const item = cart[at];
+    track("remove_from_cart", { product_id: item.product_id, value: item.price * item.qty, item_name: item.name });
+    setCart((c) => c.filter((x) => lineKey(x) !== key));
+    toast(`${item.name} removed`, {
+      description: `${item.color} / ${item.size}`,
+      duration: 6000,
+      action: { label: "Undo", onClick: () => setCart((c) => (c.some((x) => lineKey(x) === key) ? c : [...c.slice(0, at), item, ...c.slice(at)])) },
+    });
+  }, [cart, setCart]);
   const updateQty = useCallback((key, qty) =>
-    setCart((c) => (qty <= 0 ? c.filter((x) => lineKey(x) !== key) : c.map((x) => (lineKey(x) === key ? { ...x, qty: Math.min(10, qty) } : x)))), [setCart]);
+    qty <= 0 ? removeFromCart(key) : setCart((c) => c.map((x) => (lineKey(x) === key ? { ...x, qty: Math.min(10, qty) } : x))), [setCart, removeFromCart]);
   const claimCode = useCallback((c) => setCouponCode((cur) => cur || c), [setCouponCode]);
   const clearCart = useCallback(() => { setCart([]); setCouponCode(""); }, [setCart, setCouponCode]);
   const inWish = useCallback((id) => wish.some((w) => w.id === id), [wish]);
   const toggleWish = useCallback((p) => {
-    toast(wish.some((x) => x.id === p.id) ? "Removed from wishlist" : "Saved to wishlist");
-    setWish((w) => (w.some((x) => x.id === p.id) ? w.filter((x) => x.id !== p.id) : [...w, p]));
+    if (wish.some((x) => x.id === p.id)) {
+      setWish((w) => w.filter((x) => x.id !== p.id));
+      toast("Removed from wishlist", { action: { label: "Undo", onClick: () => setWish((w) => (w.some((x) => x.id === p.id) ? w : [...w, p])) } });
+    } else {
+      setWish((w) => [...w, p]);
+      toast("Saved to wishlist");
+    }
   }, [wish, setWish]);
   const trackView = useCallback((p) => setRecent((r) => [p, ...r.filter((x) => x.id !== p.id)].slice(0, 12)), [setRecent]);
 

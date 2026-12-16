@@ -73,16 +73,27 @@ function UnlockNudge({ u }) {
 
 function CouponBox() {
   const { couponCode, setCouponCode, quote } = useStore();
-  const discount = quote.discount;
   const [v, setV] = useState(couponCode);
+  const [rejected, setRejected] = useState("");  // why the last code was refused (the code itself is dropped, never kept or saved)
+  const applied = couponCode && quote.coupon && quote.discount > 0;
+  const waiting = couponCode && quote.coupon_unlock;  // valid, just needs a bigger bag
+  useEffect(() => { if (couponCode) setV(couponCode); }, [couponCode]);  // a code applied elsewhere (welcome offer, link) shows up here too
+  useEffect(() => {
+    if (couponCode && quote.coupon_error && !quote.coupon_unlock) { setRejected(quote.coupon_error); setCouponCode(""); }
+  }, [couponCode, quote.coupon_error, quote.coupon_unlock, setCouponCode]);
+  const apply = (e) => { e.preventDefault(); setRejected(""); setCouponCode(v.trim().toUpperCase()); };
+  const remove = () => { setV(""); setRejected(""); setCouponCode(""); };
   return (
     <div className="mb-4">
-      <form onSubmit={(e) => { e.preventDefault(); setCouponCode(v.trim().toUpperCase()); }} className="flex">
-        <input data-testid="coupon-input" value={v} onChange={(e) => setV(e.target.value)} placeholder="Coupon code" className="flex-1 min-w-0 bg-zinc-100 border border-zinc-200 px-3 h-10 text-sm outline-none focus:border-zinc-400 uppercase" />
-        <button data-testid="coupon-apply-btn" className="btn-dark px-4 text-xs h-10">Apply</button>
+      <form onSubmit={apply} className="flex">
+        <input data-testid="coupon-input" value={v} onChange={(e) => { setV(e.target.value); setRejected(""); }} placeholder="Coupon code" aria-invalid={!!rejected} autoCapitalize="characters" autoComplete="off"
+          className={`flex-1 min-w-0 bg-zinc-100 border px-3 h-10 text-sm outline-none uppercase ${rejected ? "border-red-400" : "border-zinc-200 focus:border-zinc-400"}`} />
+        <button data-testid="coupon-apply-btn" disabled={!v.trim()} className="btn-dark px-4 text-xs h-10 disabled:opacity-50">Apply</button>
       </form>
-      {couponCode && discount > 0 && <p data-testid="coupon-success" className="text-xs text-green-600 mt-2 flex items-center gap-1"><Tag size={12} />{couponCode} applied. You saved {inr(discount)}.</p>}
-      {couponCode && quote.coupon_unlock ? <UnlockNudge u={quote.coupon_unlock} /> : couponCode && quote.coupon_error && <p data-testid="coupon-error" className="text-xs text-red-600 mt-2">{quote.coupon_error}</p>}
+      {applied && <p data-testid="coupon-success" className="text-xs text-green-600 mt-2 flex items-center gap-1"><Tag size={12} />{couponCode} applied. You saved {inr(quote.discount)}.</p>}
+      {waiting && <UnlockNudge u={quote.coupon_unlock} />}
+      {rejected && <p data-testid="coupon-error" role="alert" className="text-xs text-red-600 mt-2">{rejected}</p>}
+      {(applied || waiting) && <button type="button" data-testid="coupon-remove" onClick={remove} className="mt-2 text-xs text-zinc-500 underline hover:text-black">Remove code</button>}
     </div>
   );
 }
@@ -119,14 +130,14 @@ export default function CartDrawer() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between gap-2">
                       <p className="font-semibold text-sm leading-tight">{i.name}</p>
-                      <button data-testid={`cart-remove-${i.slug}-${i.color}-${i.size}`} onClick={() => updateQty(lineKey(i), 0)} className="text-zinc-500 hover:text-black"><X size={16} /></button>
+                      <button data-testid={`cart-remove-${i.slug}-${i.color}-${i.size}`} onClick={() => updateQty(lineKey(i), 0)} aria-label={`Remove ${i.name}`} className="-mr-2 -mt-2 grid h-10 w-10 shrink-0 place-items-center text-zinc-500 hover:text-black"><X size={18} /></button>
                     </div>
                     <p className="chip text-zinc-500 mt-1">{i.color} / {i.size}</p>
                     <div className="flex items-center justify-between mt-3">
                       <div className="flex items-center border border-zinc-200">
-                        <button data-testid={`cart-dec-${i.slug}-${i.color}-${i.size}`} onClick={() => updateQty(lineKey(i), i.qty - 1)} className="h-8 w-8 grid place-items-center hover:bg-zinc-100"><Minus size={12} /></button>
+                        <button aria-label="Decrease quantity" data-testid={`cart-dec-${i.slug}-${i.color}-${i.size}`} onClick={() => updateQty(lineKey(i), i.qty - 1)} className="h-8 w-8 grid place-items-center hover:bg-zinc-100"><Minus size={12} /></button>
                         <span className="w-8 text-center text-sm font-mono">{i.qty}</span>
-                        <button data-testid={`cart-inc-${i.slug}-${i.color}-${i.size}`} onClick={() => updateQty(lineKey(i), i.qty + 1)} className="h-8 w-8 grid place-items-center hover:bg-zinc-100"><Plus size={12} /></button>
+                        <button aria-label="Increase quantity" data-testid={`cart-inc-${i.slug}-${i.color}-${i.size}`} onClick={() => updateQty(lineKey(i), i.qty + 1)} className="h-8 w-8 grid place-items-center hover:bg-zinc-100"><Plus size={12} /></button>
                       </div>
                       <div className="text-right">
                         <p className="font-mono font-bold">{inr(i.price * i.qty)}</p>

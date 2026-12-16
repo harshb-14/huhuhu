@@ -26,6 +26,7 @@ const validate = (a) => {
   return e;
 };
 
+const AUTOFILL = { name: "name", phone: "tel-national", email: "email", line1: "address-line1", line2: "address-line2", city: "address-level2", state: "address-level1", pincode: "postal-code" };
 const FIELDS = [["name", "Full name", "col-span-2"], ["phone", "10-digit mobile (for the courier)", ""], ["email", "Email (receipt + tracking)", ""], ["line1", "House no, street", "col-span-2"], ["line2", "Landmark (optional)", "col-span-2"], ["city", "City", ""], ["state", "State", ""], ["pincode", "Pincode", ""]];
 
 const loadRzp = () => new Promise((res) => {
@@ -108,7 +109,7 @@ function CheckoutForm() {
         <div className="grid grid-cols-2 gap-3">
           {FIELDS.map(([k, label, span]) => (
             <div key={k} className={span}>
-              <input data-testid={`address-${k}`} aria-invalid={!!errors[k]} type={k === "email" ? "email" : "text"} inputMode={k === "phone" || k === "pincode" ? "numeric" : undefined}
+              <input data-testid={`address-${k}`} name={k} autoComplete={AUTOFILL[k]} enterKeyHint={k === "pincode" ? "done" : "next"} aria-invalid={!!errors[k]} type={k === "email" ? "email" : "text"} inputMode={k === "phone" || k === "pincode" ? "numeric" : undefined}
                 maxLength={k === "phone" ? 10 : k === "pincode" ? 6 : 120} value={addr[k]} placeholder={label}
                 onChange={(e) => { setAddr({ ...addr, [k]: e.target.value }); if (errors[k]) setErrors({ ...errors, [k]: undefined }); }}
                 onBlur={() => { const m = validate(addr)[k]; setErrors((x) => ({ ...x, [k]: m })); }}

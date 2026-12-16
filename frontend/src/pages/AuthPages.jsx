@@ -3,68 +3,87 @@ import { Link, useSearchParams } from "react-router-dom";
 import Logo from "@/components/common/Logo";
 import Seo from "@/components/common/Seo";
 
-// Clerk renders the form itself; this only restyles it to sit flat inside our card.
-const field = "h-11 rounded-xl border-zinc-200 shadow-none";
+// Clerk renders the form (and handles all auth logic); this only restyles it so it sits flat on the page.
+const field = "h-12 rounded-xl border-zinc-200 shadow-none";
 const authAppearance = {
-  variables: { borderRadius: "0.75rem" },
+  variables: { borderRadius: "0.75rem", fontSize: "1rem" },
   elements: {
     rootBox: "w-full",
-    cardBox: "w-full shadow-none border-0 rounded-none bg-transparent",
-    card: "w-full p-0 shadow-none border-0 bg-transparent gap-6",
+    cardBox: "w-full max-w-none !overflow-visible shadow-none border-0 rounded-none bg-transparent",
+    card: "w-full p-0 shadow-none border-0 bg-transparent gap-5",
     logoBox: "hidden",
-    headerTitle: "text-2xl font-extrabold tracking-tight text-zinc-900",
-    headerSubtitle: "text-zinc-500",
-    socialButtonsBlockButton: `${field} hover:bg-zinc-50`,
-    formFieldInput: field,
-    formButtonPrimary: "h-11 rounded-xl bg-zinc-900 text-sm font-bold uppercase tracking-wider shadow-none hover:bg-[var(--brand)]",
-    footer: "bg-transparent",
+    headerTitle: "text-xl font-extrabold tracking-tight text-zinc-900",
+    headerSubtitle: "text-sm text-zinc-500",
+    socialButtonsBlockButton: `${field} text-[15px] font-semibold hover:bg-zinc-50`,
+    dividerText: "text-xs uppercase tracking-widest text-zinc-400",
+    formFieldLabel: "text-xs font-bold uppercase tracking-wider text-zinc-500",
+    formFieldInput: `${field} text-base`,
+    phoneInputBox: "!h-[52px] overflow-hidden rounded-xl !shadow-[0_0_0_1px_#e4e4e7] focus-within:!shadow-[0_0_0_2px_#18181b] [&_button]:!h-[52px] [&_input]:!h-[52px] [&_input]:!min-h-[52px] [&_input]:!py-0 [&_input]:!leading-[52px] [&_input]:!text-[17px] [&_input]:!shadow-none",
+    formButtonPrimary: "h-12 rounded-xl !bg-[var(--brand)] !bg-none text-sm font-bold uppercase tracking-widest shadow-none hover:!bg-[var(--brand-dark)] transition-colors",
+    footer: "!mt-1 !bg-transparent !bg-none !border-0 !p-0 !shadow-none before:!hidden after:!hidden",
+    footerAction: "!bg-transparent !border-0 !p-0 !m-0 !mt-4 justify-center",
+    // Clerk's "Development mode" strip only exists on test-key instances; hide it locally, live keys never show it.
+    footerItem: process.env.NODE_ENV === "production" ? "" : "hidden",
+    footerPages: "!bg-transparent !border-0",
+    footerActionText: "text-zinc-500",
     footerActionLink: "font-bold text-[var(--brand)] hover:text-[var(--brand-dark)]",
   },
 };
 
-const PERKS = ["Early drop access", "Order tracking", "Member-only codes"];
+const COPY = {
+  in: { kicker: "Welcome back", title: ["Back in", "the gang."], sub: "Pick up where you left off." },
+  up: { kicker: "New here?", title: ["Join the", "gang."], sub: "Get ₹100 off your first order with WELCOME100." },
+  checkout: { kicker: "Almost there", title: ["Your bag", "is waiting."], sub: "One quick step with your phone number. Everything in your bag is saved." },
+};
 
-function Shell({ children }) {
+// Only same-site paths: this value comes from the URL, so never let it point elsewhere.
+const safePath = (p) => (p && p.startsWith("/") && !p.startsWith("//") ? p : null);
+
+// Photo on top (phones) or on the left (desktop); the form sits on a white sheet that overlaps it.
+function Shell({ mode, children }) {
+  const { kicker, title, sub } = COPY[mode];
   return (
-    <main className="min-h-screen grid place-items-center bg-zinc-100 p-4 sm:p-8">
-      <div className="w-full max-w-[960px] grid grid-cols-1 md:grid-cols-[1.05fr_1fr] overflow-hidden rounded-3xl bg-white shadow-[0_24px_80px_-24px_rgba(0,0,0,.25)]">
-        <aside className="relative hidden md:flex min-h-[600px] flex-col justify-between p-8 text-white">
-          <img src="/auth-hero.webp" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/40" />
-          <Link to="/" className="relative w-fit"><Logo light eager className="h-12" /></Link>
-          <div className="relative">
-            <p className="chip flex items-center gap-3 text-white/90"><span className="h-px w-8 bg-[var(--brand)]" />Beyond trends</p>
-            <h1 className="mt-3 font-display text-5xl uppercase leading-[.95]">Wear your<br /><span className="text-[var(--brand)]">story.</span></h1>
-            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80">{PERKS.map((p) => <li key={p}>· {p}</li>)}</ul>
-          </div>
-        </aside>
-        <section className="min-w-0 flex flex-col items-center justify-center gap-6 p-6 sm:p-10">
-          <Link to="/" className="md:hidden"><Logo eager className="h-12" /></Link>
+    <main className="flex min-h-dvh flex-col bg-zinc-950 lg:grid lg:grid-cols-[1.1fr_1fr]">
+      <aside className="relative h-[38svh] min-h-[280px] overflow-hidden text-white lg:h-auto lg:min-h-dvh">
+        <img src="/auth-hero.webp" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/40" />
+        <Link to="/" className="absolute left-5 top-5 lg:left-10 lg:top-10"><Logo light eager className="h-10 lg:h-14" /></Link>
+        <div className="absolute inset-x-5 bottom-10 lg:inset-x-10 lg:bottom-12">
+          <p className="chip flex items-center gap-3 text-white/90"><span className="h-px w-8 bg-[var(--brand)]" />{kicker}</p>
+          <h1 className="mt-2 font-display text-5xl uppercase leading-[.92] lg:text-7xl">{title[0]} <span className="text-[var(--brand)]">{title[1]}</span></h1>
+          <p className="mt-3 max-w-sm text-sm text-white/80 lg:text-base">{sub}</p>
+        </div>
+      </aside>
+      <section className="relative -mt-6 flex flex-1 flex-col justify-center rounded-t-[28px] bg-white px-6 pb-10 pt-8 lg:mt-0 lg:rounded-none lg:px-12">
+        <div className="mx-auto w-full max-w-sm">
           {children}
-        </section>
-      </div>
+          <p className="chip mt-8 text-center !tracking-wider text-zinc-400">Free shipping ₹999+ · Secure UPI · Easy exchange</p>
+        </div>
+      </section>
     </main>
   );
 }
 
 export function SignInPage() {
-  const redirect = useSearchParams()[0].get("redirect");
+  const redirect = safePath(useSearchParams()[0].get("redirect"));
+  const toSignUp = redirect ? `/sign-up?redirect=${encodeURIComponent(redirect)}` : "/sign-up";
   return (
-    <Shell>
+    <Shell mode={redirect === "/checkout" ? "checkout" : "in"}>
       <Seo title="Sign in" noindex />
-      <div data-testid="sign-in-page" className="w-full max-w-sm">
-        <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" withSignUp forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
+      <div data-testid="sign-in-page">
+        <SignIn routing="path" path="/sign-in" signUpUrl={toSignUp} withSignUp forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
       </div>
     </Shell>
   );
 }
 
 export function SignUpPage() {
+  const redirect = safePath(useSearchParams()[0].get("redirect"));
   return (
-    <Shell>
+    <Shell mode={redirect === "/checkout" ? "checkout" : "up"}>
       <Seo title="Create account" noindex />
-      <div data-testid="sign-up-page" className="w-full max-w-sm">
-        <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" appearance={authAppearance} />
+      <div data-testid="sign-up-page">
+        <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
       </div>
     </Shell>
   );
