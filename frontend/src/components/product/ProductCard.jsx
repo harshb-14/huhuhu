@@ -53,7 +53,7 @@ export default function ProductCard({ p, eager = false }) {
           <div className="flex gap-1 mt-2.5" data-testid={`quick-add-${p.slug}`}>
             {p.sizes.map((s) => (
               <button key={s} disabled={!stockOf(p, color, s)} data-testid={`quick-add-${p.slug}-${s}`} onClick={() => addToCart(p, color, s)}
-                className="flex-1 h-8 text-[11px] font-bold border border-zinc-300 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 disabled:opacity-25 disabled:line-through disabled:pointer-events-none transition-colors">{s}</button>
+                className="flex-1 h-9 text-[11px] font-bold border border-zinc-300 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 disabled:opacity-25 disabled:line-through disabled:pointer-events-none transition-colors">{s}</button>
             ))}
           </div>
         )}

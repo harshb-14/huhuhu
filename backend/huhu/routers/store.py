@@ -82,9 +82,16 @@ async def list_products(category: Optional[str] = None, collection: Optional[str
     if size: f["sizes"] = size
     if max_price: f["price"] = {"$lte": max_price}
     if q:
-        rx = {"$regex": re.escape(q), "$options": "i"}
-        f["$or"] = [{"name": rx}, {"story": rx}, {"tags": rx}]
-    return await db.products.find(f, {"_id": 0}).sort(SORTS.get(sort, SORTS["featured"])).limit(limit).to_list(limit)
+        term = q.strip().lower()
+        term = term[:-1] if len(term) > 3 and term.endswith("s") else term  # "hoodies" finds "hoodie"
+        rx = {"$regex": re.escape(term), "$options": "i"}
+        f["$or"] = [{"name": rx}, {"category": rx}, {"tags": rx}, {"story": rx}]
+    items = await db.products.find(f, {"_id": 0}).sort(SORTS.get(sort, SORTS["featured"])).limit(200 if q else limit).to_list(200 if q else limit)
+    if q:  # best match first (name/category, then tags, then story); the chosen sort order breaks ties
+        def score(p):
+            return 3 if term in p.get("name", "").lower() or term in p.get("category", "").lower() else 2 if any(term in t.lower() for t in p.get("tags", [])) else 1
+        items = sorted(items, key=lambda p: -score(p))[:limit]
+    return items
 
 
 @router.get("/products/{slug}")

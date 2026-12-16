@@ -22,7 +22,7 @@ export default function BlogPost() {
   return (
     <article data-testid="blog-post" className="max-w-3xl mx-auto px-4 md:px-8 py-10 md:py-16">
       <Seo type="article" title={p.seo_title || p.title} description={p.seo_description || p.excerpt} image={p.cover} jsonLd={p.shop?.length ? [ld, lookLd(p.shop, window.location.origin)] : ld} />
-      <Link to="/blog" className="chip text-zinc-500 hover:text-black">← Journal</Link>
+      <Link to="/blog" className="chip inline-block py-2 text-zinc-500 hover:text-black">← Journal</Link>
       <h1 data-testid="post-title" className="font-display text-4xl sm:text-5xl uppercase leading-[0.95] mt-4 break-words">{p.title}</h1>
       <p className="text-sm text-zinc-500 mt-4">{p.author} · {fmt(p.published_at)}</p>
       {p.cover && <img src={cdn(p.cover, 1200)} alt="" className="w-full aspect-[16/9] object-cover mt-8" />}

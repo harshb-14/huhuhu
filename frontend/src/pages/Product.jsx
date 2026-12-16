@@ -124,7 +124,7 @@ export default function Product() {
         <div className="lg:col-span-7 min-w-0 flex flex-col-reverse md:flex-row gap-3">
           <div className="flex md:flex-col gap-2 overflow-x-auto no-scrollbar">
             {gallery.map((src, i) => (
-              <button key={src} data-testid={`gallery-thumb-${i}`} onClick={() => setImg(i)} className={`h-24 w-20 shrink-0 overflow-hidden border-2 ${img === i ? "border-zinc-900" : "border-transparent opacity-60"}`}>
+              <button key={src} data-testid={`gallery-thumb-${i}`} aria-label={`Show photo ${i + 1}`} aria-current={img === i} onClick={() => setImg(i)} className={`h-24 w-20 shrink-0 overflow-hidden border-2 ${img === i ? "border-zinc-900" : "border-transparent opacity-60"}`}>
                 <img src={cdn(src, 160)} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
@@ -179,7 +179,7 @@ export default function Product() {
             <div className="flex justify-between items-center mb-2">
               <p className="chip text-zinc-700">Size {size && <span className="text-black">· {size}</span>}</p>
               <div className="flex items-center gap-4"><SizeFinder sizes={p.sizes.filter((s) => stockOf(p, color, s))} onPick={setSize} />
-              <SizeGuide category={p.category} trigger={<button data-testid="size-guide-btn" className="chip text-zinc-600 hover:text-black flex items-center gap-1 underline"><Ruler size={12} />Size guide</button>} /></div>
+              <SizeGuide category={p.category} trigger={<button data-testid="size-guide-btn" className="chip text-zinc-600 hover:text-black flex items-center gap-1 py-2 underline"><Ruler size={12} />Size guide</button>} /></div>
             </div>
             <div className="grid grid-cols-5 gap-2">
               {p.sizes.map((s) => {

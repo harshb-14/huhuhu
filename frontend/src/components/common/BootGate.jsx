@@ -12,13 +12,13 @@ const inView = (el) => {
 function firstScreenReady() {
   if (document.fonts && document.fonts.status !== "loaded") return false;
   const main = document.querySelector("main");
-  if (!main || main.textContent.trim().length < 40) return false;
+  if (!main || main.textContent.trim().length < 10) return false;
   if ([...document.querySelectorAll('.shimmer, .animate-pulse, [aria-busy="true"], [data-testid="page-loader"]')].some(inView)) return false;
   return [...document.querySelectorAll("header img, main img")].filter((i) => i.loading !== "lazy" || inView(i)).filter(inView).every((i) => i.complete);
 }
 
-// Keeps the blinking-mascot loader over the whole site until the first screen is fully painted (max 6s).
-export default function BootGate({ maxWait = 6000 }) {
+// Keeps the blinking-mascot loader over the whole site until the first screen is fully painted (max 3s).
+export default function BootGate({ maxWait = 3000 }) {
   const [ready, setReady] = useState(done);
   const [gone, setGone] = useState(done);
   useEffect(() => {

@@ -22,7 +22,7 @@ export default function SizeFinder({ sizes, onPick }) {
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setA({}); }}>
       <DialogTrigger asChild>
-        <button data-testid="size-finder-btn" className="chip text-[var(--brand)] hover:underline flex items-center gap-1"><Wand2 size={12} />Find my size</button>
+        <button data-testid="size-finder-btn" className="chip text-[var(--brand)] hover:underline flex items-center gap-1 py-2"><Wand2 size={12} />Find my size</button>
       </DialogTrigger>
       <DialogContent className="bg-white max-w-md">
         <DialogTitle className="font-display text-3xl uppercase">Size finder</DialogTitle>

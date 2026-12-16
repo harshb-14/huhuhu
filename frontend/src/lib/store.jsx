@@ -103,8 +103,8 @@ export function StoreProvider({ children }) {
       return [...c, item];
     });
     setSizeMem((m) => (m[sizeGroup(p)] === size ? m : { ...m, [sizeGroup(p)]: size }));
-    toast.success(`${p.name} added`, { description: `${color} / ${size}` });
-    if (open) setCartOpen(true);
+    if (open) setCartOpen(true);  // the bag opening is the confirmation; a toast here would cover its Checkout button
+    else toast.success(`${p.name} added`, { description: `${color} / ${size}` });
   }, [setCart, setSizeMem]);
 
   // Every removal goes through here so a mis-tap can always be undone (restores the line in its old position).
@@ -117,6 +117,7 @@ export function StoreProvider({ children }) {
     toast(`${item.name} removed`, {
       description: `${item.color} / ${item.size}`,
       duration: 6000,
+      position: "top-center",  // the bottom is where the bag's Checkout button sits
       action: { label: "Undo", onClick: () => setCart((c) => (c.some((x) => lineKey(x) === key) ? c : [...c.slice(0, at), item, ...c.slice(at)])) },
     });
   }, [cart, setCart]);

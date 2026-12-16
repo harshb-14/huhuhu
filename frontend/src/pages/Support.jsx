@@ -86,7 +86,7 @@ export default function Support() {
       <p className="chip text-[var(--brand)] flex items-center gap-2"><LifeBuoy size={14} />Help & support</p>
       <h1 className="font-display text-4xl sm:text-5xl uppercase leading-none mt-2">Tell us. We'll fix it.</h1>
       <p className="text-zinc-600 mt-3 text-sm"><Clock size={15} className="inline -mt-0.5 mr-1.5" />Every concern is resolved within <b className="text-black">48 hours</b>. You get a ticket number and email updates.</p>
-      <p className="text-xs text-zinc-500 mt-2">Quick answers first? <Link to="/track" className="underline">Track your order</Link> · <Link to="/policies/returns" className="underline">Exchanges & returns</Link> · <Link to="/policies/grievance" className="underline">Grievance redressal</Link></p>
+      <p className="text-xs text-zinc-500 mt-2 [&_a]:inline-block [&_a]:py-2">Quick answers first? <Link to="/track" className="underline">Track your order</Link> · <Link to="/policies/returns" className="underline">Exchanges & returns</Link> · <Link to="/policies/grievance" className="underline">Grievance redressal</Link></p>
       <div className="flex gap-2 mt-8 border-b border-zinc-200">
         {[["raise", "Raise a ticket"], ["status", "Check ticket status"]].map(([k, l]) => <button key={k} data-testid={`support-tab-${k}`} onClick={() => { setTab(k); if (k === "raise") setDone(null); }} className={`chip px-4 py-3 -mb-px border-b-2 ${tab === k ? "border-black" : "border-transparent text-zinc-500"}`}>{l}</button>)}
       </div>

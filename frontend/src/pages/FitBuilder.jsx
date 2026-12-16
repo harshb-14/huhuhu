@@ -96,7 +96,7 @@ export default function FitBuilder() {
             </div>
             <p data-testid="fit-builder-preview-note" className="text-[11px] text-zinc-500 mt-2">{photo ? "Styled look photo. Tap the dots to see each piece." : "Styled preview of your combo. Tap the dots to see each piece."}</p>
             <div className="flex items-center gap-5 mt-3">
-              <button type="button" data-testid="fit-builder-shuffle" onClick={shuffle} className="chip flex items-center gap-2 text-zinc-600 hover:text-black"><Shuffle size={14} />Shuffle the fit</button>
+              <button type="button" data-testid="fit-builder-shuffle" onClick={shuffle} className="chip flex items-center gap-2 py-2 text-zinc-600 hover:text-black"><Shuffle size={14} />Shuffle the fit</button>
               {top && bottom && <ShareFit fit={{ top, bottom, photo, topLook: looks.piece[top.id], bottomLook: looks.piece[bottom.id], price: fitPrice, was: price }} link={`${window.location.origin}/fit-builder?top=${top.slug}&bottom=${bottom.slug}`} onShared={() => setBoard((n) => n + 1)} />}
             </div>
           </div>

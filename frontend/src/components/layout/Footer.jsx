@@ -10,7 +10,7 @@ import WhoWeAre from "@/components/layout/WhoWeAre";
 import InstagramStrip from "@/components/layout/InstagramStrip";
 
 const Col = ({ title, children }) => (
-  <div><p className="chip text-zinc-500 mb-4">{title}</p><div className="flex flex-col gap-2.5 text-sm text-zinc-700">{children}</div></div>
+  <div><p className="chip text-zinc-500 mb-4">{title}</p><div className="flex flex-col text-sm text-zinc-700 [&_a]:block [&_a]:py-2">{children}</div></div>
 );
 
 export default function Footer() {

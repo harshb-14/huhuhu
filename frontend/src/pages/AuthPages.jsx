@@ -26,7 +26,7 @@ const authAppearance = {
     footerItem: process.env.NODE_ENV === "production" ? "" : "hidden",
     footerPages: "!bg-transparent !border-0",
     footerActionText: "text-zinc-500",
-    footerActionLink: "font-bold text-[var(--brand)] hover:text-[var(--brand-dark)]",
+    footerActionLink: "inline-block py-2 font-bold text-[var(--brand)] hover:text-[var(--brand-dark)]",
   },
 };
 
@@ -50,7 +50,7 @@ function Shell({ mode, children }) {
         <Link to="/" className="absolute left-5 top-5 lg:left-10 lg:top-10"><Logo light eager className="h-10 lg:h-14" /></Link>
         <div className="absolute inset-x-5 bottom-10 lg:inset-x-10 lg:bottom-12">
           <p className="chip flex items-center gap-3 text-white/90"><span className="h-px w-8 bg-[var(--brand)]" />{kicker}</p>
-          <h1 className="mt-2 font-display text-5xl uppercase leading-[.92] lg:text-7xl">{title[0]} <span className="text-[var(--brand)]">{title[1]}</span></h1>
+          <p className="mt-2 font-display text-5xl uppercase leading-[.92] lg:text-7xl">{title[0]} <span className="text-[var(--brand)]">{title[1]}</span></p>
           <p className="mt-3 max-w-sm text-sm text-white/80 lg:text-base">{sub}</p>
         </div>
       </aside>

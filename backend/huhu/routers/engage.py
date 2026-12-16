@@ -20,7 +20,7 @@ def _since(**kw) -> str:
     return (datetime.now(timezone.utc) - timedelta(**kw)).isoformat()
 
 
-@router.post("/presence", dependencies=[Depends(rate_limit("presence", 120, 600))])
+@router.post("/presence", dependencies=[Depends(rate_limit("presence", 600, 600))])
 async def presence(body: PresenceIn):
     scope = body.product_id or "site"
     await db.presence.update_one({"session": body.session, "scope": scope}, {"$set": {"at": datetime.now(timezone.utc)}}, upsert=True)

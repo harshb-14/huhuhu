@@ -19,7 +19,7 @@ export default function Breadcrumbs({ items, className = "" }) {
           <li key={c.label} className="flex items-center gap-1 min-w-0">
             {i > 0 && <ChevronRight size={12} aria-hidden="true" className="shrink-0" />}
             {c.to && i < items.length - 1
-              ? <Link to={c.to} data-testid={`crumb-${i}`} className="hover:text-zinc-900 underline-offset-2 hover:underline">{c.label}</Link>
+              ? <Link to={c.to} data-testid={`crumb-${i}`} className="inline-block py-2 hover:text-zinc-900 underline-offset-2 hover:underline">{c.label}</Link>
               : <span aria-current="page" className="text-zinc-900 truncate max-w-[60vw]">{c.label}</span>}
           </li>
         ))}

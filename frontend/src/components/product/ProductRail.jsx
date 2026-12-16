@@ -10,7 +10,7 @@ export default function ProductRail({ eyebrow, title, items, link, testid }) {
           <p className="chip text-[var(--brand)] mb-2">{eyebrow}</p>
           <h2 className="font-display text-4xl md:text-5xl uppercase leading-none">{title}</h2>
         </div>
-        {link && <Link to={link} className="chip text-zinc-700 hover:text-black flex items-center gap-2 shrink-0">View all <ArrowRight size={14} /></Link>}
+        {link && <Link to={link} className="chip text-zinc-700 hover:text-black flex items-center gap-2 shrink-0 py-2">View all <ArrowRight size={14} /></Link>}
       </div>
       <div className="flex gap-5 overflow-x-auto no-scrollbar snap-x pb-2">
         {items.length ? items.map((p) => <div key={p.id} className="w-[70%] sm:w-[42%] md:w-[30%] lg:w-[23%] shrink-0 snap-start"><ProductCard p={p} /></div>)
