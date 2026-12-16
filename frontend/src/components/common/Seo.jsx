@@ -13,7 +13,7 @@ export default function Seo({ title, description, image, jsonLd, noindex, type =
   const full = title ? `${title} | ${SITE}` : DEFAULT_TITLE;
   const desc = (description || DEFAULT_DESC).slice(0, 300);
   const url = window.location.origin + (pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/");
-  const img = abs(image) || abs("/og-image.jpg");
+  const img = abs(image) || abs("/og-image.jpg?v=2");
   // index.html carries static tags for link previews that don't run JS; drop them once the page sets its own.
   useEffect(() => { document.querySelectorAll("head [data-static]").forEach((e) => e.remove()); }, []);
   return (
