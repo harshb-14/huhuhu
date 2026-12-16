@@ -1,0 +1,160 @@
+import { useEffect, useRef, useState } from "react";
+import { Navigate, useNavigate, Link } from "react-router-dom";
+import { Show, useUser } from "@clerk/react";
+import { Lock, Smartphone, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
+import { useStore } from "@/lib/store";
+import { useAuthedApi, errMsg } from "@/lib/api";
+import { inr } from "@/lib/format";
+import PaymentLogos from "@/components/common/PaymentLogos";
+import Totals from "@/components/cart/Totals";
+import ComboNudge from "@/components/cart/ComboNudge";
+import GiftWrap from "@/components/cart/GiftWrap";
+import { track } from "@/lib/analytics";
+import { emailRef } from "@/lib/analytics";
+import Seo from "@/components/common/Seo";
+
+const validate = (a) => {
+  const e = {};
+  if (a.name.trim().length < 2) e.name = "Who's receiving it? Add a full name";
+  if (!/^[6-9]\d{9}$/.test(a.phone)) e.phone = "10-digit Indian mobile, starting 6-9";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email)) e.email = "We need a valid email for your receipt";
+  if (a.line1.trim().length < 5) e.line1 = "Add house no. and street so the courier finds you";
+  if (a.city.trim().length < 2) e.city = "City, please";
+  if (a.state.trim().length < 2) e.state = "State, please";
+  if (!/^[1-9]\d{5}$/.test(a.pincode)) e.pincode = "6-digit pincode";
+  return e;
+};
+
+const FIELDS = [["name", "Full name", "col-span-2"], ["phone", "10-digit mobile (for the courier)", ""], ["email", "Email (receipt + tracking)", ""], ["line1", "House no, street", "col-span-2"], ["line2", "Landmark (optional)", "col-span-2"], ["city", "City", ""], ["state", "State", ""], ["pincode", "Pincode", ""]];
+
+const loadRzp = () => new Promise((res) => {
+  if (window.Razorpay) return res(true);
+  const s = document.createElement("script");
+  s.src = "https://checkout.razorpay.com/v1/checkout.js";
+  s.onload = () => res(true); s.onerror = () => res(false);
+  document.body.appendChild(s);
+});
+
+function Summary() {
+  const { cart, couponCode } = useStore();
+  return (
+    <div className="bg-zinc-50 border border-zinc-200 p-6 md:p-8 lg:sticky lg:top-24">
+      <p className="font-display text-2xl uppercase mb-5">Order summary</p>
+      <div className="space-y-4 max-h-72 overflow-y-auto">
+        {cart.map((i) => (
+          <div key={i.product_id + i.color + i.size} className="flex gap-3">
+            <div className="relative"><img src={i.image} alt="" className="h-16 w-14 object-cover" /><span className="absolute -top-2 -right-2 bg-[var(--brand)] text-white text-[10px] font-bold h-5 w-5 rounded-full grid place-items-center">{i.qty}</span></div>
+            <div className="flex-1 text-sm"><p className="font-semibold leading-tight">{i.name}</p><p className="chip text-zinc-500 mt-1">{i.color} / {i.size}</p></div>
+            <span className="font-mono text-sm">{inr(i.price * i.qty)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="-mx-6 md:-mx-8 mt-6"><ComboNudge /></div>
+      <div className="border-t border-zinc-200 mt-6 pt-4"><Totals big /></div>
+      {!couponCode && <p className="text-xs text-zinc-500 mt-4">Got a code? Apply it in your bag. Try <b className="text-black">WELCOME100</b>.</p>}
+    </div>
+  );
+}
+
+function CheckoutForm() {
+  const { cart, couponCode, clearCart, config, quote, syncContact, giftWrap, giftNote, setGiftWrap, setGiftNote, giftCard } = useStore();
+  const { user } = useUser();
+  const api = useAuthedApi();
+  const nav = useNavigate();
+  const [addr, setAddr] = useState(() => JSON.parse(localStorage.getItem("hu_addr") || "null") || { name: user?.fullName || "", phone: "", email: user?.primaryEmailAddress?.emailAddress || "", line1: "", line2: "", city: "", state: "", pincode: "" });
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [optIn, setOptIn] = useState(false);
+  const ready = config.razorpay_enabled;
+  const sent = useRef(false);
+  useEffect(() => { if (!sent.current && quote.total > 0) { sent.current = true; track("begin_checkout", { value: quote.total }); } }, [quote.total]);
+  useEffect(() => {
+    if (!/^[6-9]\d{9}$/.test(addr.phone)) return;
+    const t = setTimeout(() => syncContact({ phone: addr.phone, email: addr.email, name: addr.name }), 800);
+    return () => clearTimeout(t);
+  }, [addr.phone, addr.email, addr.name]); // eslint-disable-line
+
+  if (!cart.length) return <div className="py-24 text-center"><p className="font-marker text-3xl text-[var(--brand)]">your bag is empty</p><Link to="/shop" className="btn-red inline-flex h-12 px-6 items-center mt-6 text-sm">Go shopping</Link></div>;
+
+  const place = async (e) => {
+    e.preventDefault();
+    const errs = validate(addr);
+    setErrors(errs);
+    if (Object.keys(errs).length) { document.querySelector(`[data-testid="address-${Object.keys(errs)[0]}"]`)?.focus(); return; }
+    setBusy(true);
+    localStorage.setItem("hu_addr", JSON.stringify(addr));
+    try {
+      const res = await api("post", "/orders", { items: cart.map(({ product_id, color, size, qty }) => ({ product_id, color, size, qty })), address: addr, coupon: couponCode || null, payment_method: "razorpay", gift_wrap: giftWrap, gift_note: giftWrap ? giftNote : "", gift_card: giftWrap && config.campaign ? giftCard : "", marketing: optIn, email_ref: emailRef() });
+      if (!(await loadRzp())) throw new Error("Couldn't load payment window");
+      const rzp = new window.Razorpay({
+        key: res.razorpay.key_id, amount: res.razorpay.amount, currency: "INR", order_id: res.razorpay.order_id,
+        name: "HuHuHu", description: `Order ${res.order.order_number}`, theme: { color: config.theme.brand },
+        prefill: { name: addr.name, contact: addr.phone, email: user?.primaryEmailAddress?.emailAddress },
+        handler: async (r) => {
+          try { await api("post", `/orders/${res.order.id}/verify`, r); track("purchase", { value: res.order.total, transaction_id: res.order.order_number }); clearCart(); setGiftWrap(false); setGiftNote(""); nav(`/order/${res.order.id}`); }
+          catch (er) { toast.error(errMsg(er)); }
+        },
+        modal: { ondismiss: () => { setBusy(false); toast("Payment cancelled. Your bag is still here."); } },
+      });
+      rzp.open();
+    } catch (er) { toast.error(er.response ? errMsg(er) : er.message); setBusy(false); }
+  };
+
+  return (
+    <form onSubmit={place} noValidate className="space-y-10">
+      <div>
+        <p className="font-display text-2xl uppercase mb-5"><span className="text-[var(--brand)]">01</span> Where's it going?</p>
+        <div className="grid grid-cols-2 gap-3">
+          {FIELDS.map(([k, label, span]) => (
+            <div key={k} className={span}>
+              <input data-testid={`address-${k}`} aria-invalid={!!errors[k]} type={k === "email" ? "email" : "text"} inputMode={k === "phone" || k === "pincode" ? "numeric" : undefined}
+                maxLength={k === "phone" ? 10 : k === "pincode" ? 6 : 120} value={addr[k]} placeholder={label}
+                onChange={(e) => { setAddr({ ...addr, [k]: e.target.value }); if (errors[k]) setErrors({ ...errors, [k]: undefined }); }}
+                onBlur={() => { const m = validate(addr)[k]; setErrors((x) => ({ ...x, [k]: m })); }}
+                className={`field h-12 w-full ${errors[k] ? "border-red-500 focus:border-red-600" : ""}`} />
+              {errors[k] && <p data-testid={`error-${k}`} className="text-xs text-red-600 mt-1">{errors[k]}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div><GiftWrap /></div>
+      <label data-testid="checkout-marketing-optin" className="flex items-start gap-3 text-sm text-zinc-700 cursor-pointer">
+        <input data-testid="checkout-marketing-checkbox" type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--brand)]" />
+        <span>Send me drops and offers by email. <span className="text-zinc-500">Order updates come either way. Unsubscribe any time.</span></span>
+      </label>
+      <div>
+        <p className="font-display text-2xl uppercase mb-5"><span className="text-[var(--brand)]">02</span> How you paying?</p>
+        <div data-testid="payment-razorpay" className={`border-2 p-5 ${ready ? "border-[var(--brand)] bg-[var(--brand)]/5" : "border-zinc-200"}`}>
+          <div className="flex items-center gap-4">
+            <Smartphone size={22} className="text-zinc-800" />
+            <div className="flex-1"><p className="font-bold">UPI · Cards · Netbanking · Wallets</p><p className="text-xs text-zinc-500">Pay in 2 taps with GPay, PhonePe or Paytm. Encrypted by Razorpay.</p></div>
+            <ShieldCheck size={20} className="text-green-600" />
+          </div>
+          <PaymentLogos className="mt-4" />
+          {!ready && <p data-testid="payments-setup-note" className="text-xs text-[var(--brand)] font-semibold mt-3">Online payments are being switched on. Your bag is saved, please check back shortly.</p>}
+        </div>
+      </div>
+      <button data-testid="place-order-btn" disabled={busy || !ready} className="btn-red w-full h-16 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+        <Lock size={16} />{busy ? "Opening secure payment..." : `Pay securely · ${inr(quote.total)}`}
+      </button>
+      <div className="grid grid-cols-3 gap-2 text-center">{["256-bit SSL secured", "Razorpay protected", "Tension-free exchange"].map((t) => <p key={t} className="chip text-zinc-600 border border-zinc-200 py-3">{t}</p>)}</div>
+    </form>
+  );
+}
+
+export default function Checkout() {
+  return (
+    <div data-testid="checkout-page" className="max-w-[1200px] mx-auto px-4 md:px-8 py-12">
+      <Seo title="Checkout" noindex />
+      <h1 className="font-display text-5xl md:text-6xl uppercase">Checkout</h1>
+      <Show when="signed-out"><Navigate to="/sign-in?redirect=/checkout" replace /></Show>
+      <Show when="signed-in">
+        <div className="grid lg:grid-cols-12 gap-10 mt-10">
+          <div className="lg:col-span-7"><CheckoutForm /></div>
+          <div className="lg:col-span-5"><Summary /></div>
+        </div>
+      </Show>
+    </div>
+  );
+}

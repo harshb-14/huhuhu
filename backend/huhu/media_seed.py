@@ -1,0 +1,33 @@
+"""On-model lifestyle shots per launch design (Indian Gen Z models): (boys, girls)."""
+from .seed_images import BASE as G
+
+
+def _u(*h):
+    return [G + x + ".jpeg" for x in h]
+
+
+PEEKING_FLAT = G + "7bee3874697cc4198d8a65e8f94bf310d94f397a4f8f06ab52f92a573583464d.jpeg"
+COUPLE = _u("bf7c9d83463631956916581ca4cdef829612cb5ab12c9828157a580de4901800", "98abc91e487171fd303b198d87c5a722863dd6714ec98f781d2b9691e1d46232")
+
+MEDIA = {
+    "peeking-hoodie-guy-hoodie": (_u("d65c4e2657425e0677b8e3a87816864d6b14129858b347e7cf7b3991a30123ba", "1df6650bbab6f0385b21801f46062b3547acb558d9091eca38b9122790fe3ef9"),
+                                  _u("ccf7c978393f2e654010f676cb8c8a46fae820ef5f76d34b8aebcd9f0021bada", "3c443630c4cc4018fad9ad50a75ef2e30ae7dbb4a372fbd4189204e0471f3a14")),
+    "kal-se-pakka-tee": (_u("38702a82379948d343f82f7c4c506ab7387df3267280188cbc8f9029a94b9ef1", "76e6fd346410ffd9948616e227ea221e938f32b0ef041045c2718afdbb843208"),
+                         _u("a1454d30c0407a530e278c4085cbf7047d8ade1ada98c8f7ac264de2da718deb", "dd9fc4c20d2b74d97c0b634893132b1a2acd71371b10d0adfa6946c2f016fb1c")),
+    "last-bench-gang-tee": (_u("ab384a5117db20a7faf3ab2153cb63609954764df69907e9451e736de44abf71", "a1a167163d9219418137a64f8236221389d50e179980f75cb5eb1d77facaf2e8"),
+                            _u("c463ae9272a1e3469eb756af3133f3846784268b978d624b5db791cd2e4cf623", "cfea7bfdab163a325c88973cb81921f5285d53af39390db553ab51514bdf5a15")),
+    "kaleshi-tee": (_u("2feacae30b8ac08ba42e501fd3fa08b316636937838c2d3693e868d06e1ace43", "1a95e567ee36cd5e9b2fceb8c69f8739c322d7eab05832769efa7b2629d77417"),
+                    _u("edb25c4a0f78cab9343bf2315ebc801f5187b279cfd0c9ad3df0e74e315cbfcc", "4990411aaa1cc4ce55b63437c96908ba3a7fd0fd705219cdfa2abd3d657b1818")),
+    "chill-maar-tee": (_u("04623911ed12aa12c3020686bd4c878a018ed29c70795b204e4d2dd03de959d9", "85f339d6b22c78f27350f7e533153e52cf3a47107545ee36e6baf31b5f9e35f5"),
+                       _u("b8df4d66e5ca6cefe600b50a746e34c81ec4c421e484e07f780bc41bcd7e3f69", "df492a2e5b7016291b5b0131bd24b48d18dbeaa946977a558909eb7fe31f1b5a")),
+    "horn-ok-please-hoodie": (_u("52563d2155147e11d3fb8d2581bb004b69158213c56bb172de07e6e96e709862", "ce7bdbda040a72cd94e7d660cb556f8716701bb740da50398b80893ec46bbf82"),
+                              _u("d802312e353fe0eff5d3d0c12ed578f5346e6be48733c4e6ed1b6b21b1d3a7d3", "3c9e0a7d5379cd006cef0c947d3d7e6423369e11a6e66bf7800861d5bd7daf66")),
+    "new-delhi-2099-hoodie": (_u("df91f89869e613f5c054212039331186af28bb94ddd7ee32f20d7399d0482ccb", "cbe8d98038ea56287667179f18d41855f675d352ee9802f99f1789ccccb6af21"),
+                              _u("587a5226cede82517b85e310f65ff96a403e8d5ce9d4a2bcab275fe7822e1307", "3bcb3825dcb9ccd5f3a594cb812b5d399e4fe189c99b4df811768fadee451729")),
+    "aura-farming-dept-tee": (_u("7ff96e2bc73f599185b4aa8e43ea55c8deb25fa892ecf84a2b8d4eaa23071f35", "5d2cf3c19b8b1a1fcf6dd8796219dadf1cd6e7fa93be843110a8f96508107601"),
+                              _u("ac069719694ac2d1cd865c55ba6b421bd7eac430a41681d70db47a42d24ba5c8")),
+    "red-flag-tee": (COUPLE[:1], _u("404b528ce1d83de1f27fb56709e98c440898624a351a380903a54c3c0efe5270") + COUPLE[1:]),
+    "beige-flag-tee": (_u("72805d89e72f83fc52be86a8388d0aab86fceb0cb830a8548534e7f3e2e5e128"), COUPLE),
+    "github-graph-huhuhu-tee": (_u("58a1fccb2350bfd7b3311331278370050634bb06d07a984e2ae95ad381c13167"), _u("5e81a43643e9df99217d03fb94c66663e78b901d668ae6ac91a5af600b2afcef")),
+    "hoodie-guy-debugging-tee": (_u("889cb0564376512ed39c2440bcc70036418da0d3bd84d55c14850459e698e4a9"), _u("0bc6ffd47043f8291ec531bcd4a4e49fe4a0860ba1821c8d461dce32c1768bcd")),
+}

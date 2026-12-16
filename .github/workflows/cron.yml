@@ -1,0 +1,32 @@
+# Scheduled jobs (replaces the old platform cron). Free on GitHub Actions.
+# Repo secrets needed: BACKEND_URL (e.g. https://api.huhuhu.in, no trailing slash) and WEBHOOK_CRON_SECRET.
+# The 10-minute drop-alerts ping also stops Render's free instance from sleeping for long.
+name: cron
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # drop-alerts
+    - cron: "*/30 * * * *"   # abandoned-carts
+    - cron: "45 21 * * *"    # instagram-refresh, 03:15 IST
+  workflow_dispatch: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the job for this schedule
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          SECRET: ${{ secrets.WEBHOOK_CRON_SECRET }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          case "$SCHEDULE" in
+            "*/10 * * * *") JOB=drop-alerts ;;
+            "*/30 * * * *") JOB=abandoned-carts ;;
+            "45 21 * * *")  JOB=instagram-refresh ;;
+            *) echo "manual run: calling all jobs"; JOB="drop-alerts abandoned-carts instagram-refresh" ;;
+          esac
+          for j in $JOB; do
+            curl -fsS --retry 3 --max-time 120 -X POST \
+              -H "Authorization: Bearer $SECRET" -H "x-webhook-id: $GITHUB_RUN_ID-$j" \
+              "$BACKEND_URL/api/cron/$j"
+          done
