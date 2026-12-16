@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Show, UserButton } from "@clerk/react";
+import { Show, UserButton, useAuth } from "@clerk/react";
 import { Search, Heart, ShoppingBag, Menu, User, ShieldCheck, Truck } from "lucide-react";
 import MobileMenu from "./MobileMenu";
 import { isTeam } from "@/lib/roles";
@@ -49,6 +49,7 @@ function SaleSticker({ c, sale }) {
 
 export default function Header() {
   const { count, setCartOpen, wish, me, config } = useStore();
+  const { isLoaded: authLoaded } = useAuth();
   const drop = config.campaign || config.upcoming;
   const fest = festOf(config);
   const LINKS = config.content.site.nav;
@@ -91,7 +92,7 @@ export default function Header() {
             {wish.length > 0 && <span className="absolute top-0.5 right-0.5 bg-[var(--brand)] text-white text-[10px] font-bold rounded-full h-4 min-w-4 px-1 grid place-items-center">{wish.length}</span>}
           </Link>
           {isTeam(me) && <Link to="/admin" data-testid="admin-link" aria-label="Admin" className="p-2 text-[var(--brand)]"><ShieldCheck size={20} /></Link>}
-          <span className="inline-flex items-center min-w-[36px] justify-center"><Show when="signed-out"><Link to="/sign-in" data-testid="sign-in-link" aria-label="Sign in" className={ico}><User size={20} /></Link></Show>
+          <span className="inline-flex items-center min-w-[36px] justify-center">{authLoaded ? <Show when="signed-out"><Link to="/sign-in" data-testid="sign-in-link" aria-label="Sign in" className={ico}><User size={20} /></Link></Show> : <Link to="/sign-in" data-testid="sign-in-link" aria-label="Sign in" className={ico}><User size={20} /></Link>}
           <Show when="signed-in">
             <Link to="/account" data-testid="account-link" className="hidden md:block chip hdr-ink opacity-80 hover:opacity-100 px-2">Orders</Link>
             <div className="px-1"><UserButton /></div>
