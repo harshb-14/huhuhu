@@ -96,3 +96,6 @@ test_reports/
 credentials.json
 *.key
 .credentials
+
+# Local scratch
+.screenshots/

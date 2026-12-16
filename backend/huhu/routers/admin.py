@@ -5,7 +5,7 @@ from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pymongo import ReturnDocument
 
-from ..auth import IN_ENV, RANK, ROLES, TEAM, admin_only, effective_role, team_only
+from ..auth import IN_ENV, ROLES, TEAM, admin_only, effective_role, team_only
 from ..db import db, now_iso
 from ..models import InviteIn, StockIn, CollectionIn, ComboIn, CouponIn, ProductIn, RoleIn, SettingsIn, StatusIn
 from ..seed import THEMES

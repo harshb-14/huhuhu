@@ -189,7 +189,7 @@ async def llms():
     cols = [f"- [{x['title']}]({site}/collections/{x['slug']}): {x.get('story', '')[:140]}" async for x in db.collections.find(LIVE, {"title": 1, "slug": 1, "story": 1})]
     posts = [f"- [{p['title']}]({site}/blog/{p['slug']}): {p['excerpt']}" async for p in db.posts.find({"status": "published"}, {"title": 1, "slug": 1, "excerpt": 1}).sort("published_at", -1).limit(20)]
     faqs = [f"- Q: {f['q']}\n  A: {f['a']}" for f in c["faqs"]]
-    lines = [f"# HuHuHu", f"> {c['site']['tagline']} {c['site']['about']}", "",
+    lines = ["# HuHuHu", f"> {c['site']['tagline']} {c['site']['about']}", "",
              f"Indian streetwear store shipping across India. Prices in INR incl. GST. Free shipping above Rs.{s['free_ship_at']}. Prepaid only (UPI, cards, netbanking via Razorpay).", "",
              "## Shop", f"- [All products]({site}/shop)", *cols, "", "## Guides", *posts, "", "## FAQ", *faqs, "",
              "## Policies", *[f"- [{p['title']}]({site}/policies/{p['slug']})" for p in c["policies"]]]
