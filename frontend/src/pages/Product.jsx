@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { Heart, Star, Eye, Truck, Ruler, Flame, ShieldCheck, RotateCcw, Tag, BookOpen } from "lucide-react";
+import { MessageCircle, Heart, Star, Eye, Truck, Ruler, Flame, ShieldCheck, RotateCcw, Tag, BookOpen } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { toast } from "sonner";
 import { pub, useCachedGet } from "@/lib/api";
@@ -9,6 +9,7 @@ import { badgeText, cdn, colorStock, inr, off, stockOf } from "@/lib/format";
 import { usePresence, useProof } from "@/lib/proof";
 import { track } from "@/lib/analytics";
 import ProductRail from "@/components/product/ProductRail";
+import RecentlyViewed from "@/components/product/RecentlyViewed";
 import SizeGuide from "@/components/product/SizeGuide";
 import Reviews from "@/components/product/Reviews";
 import Seo from "@/components/common/Seo";
@@ -109,7 +110,14 @@ export default function Product() {
   const combo = config.combos?.find((c) => c.category === p.category);
 
   const add = (buy) => {
-    if (!size) { toast.error("Pick a size first"); document.getElementById("sizes")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!size) {
+      // Friendly, not an error: bring the size row into view and give it a little shake.
+      const el = document.getElementById("sizes");
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.classList.remove("shake"); void el?.offsetWidth; el?.classList.add("shake");
+      toast("Pick your size to continue", { description: "Not sure? Tap Find my size." });
+      return;
+    }
     addToCart(p, color, size, 1, !buy);
     if (buy) nav("/checkout");
   };
@@ -203,6 +211,8 @@ export default function Product() {
               <Heart size={18} className={inWish(p.id) ? "fill-[var(--brand)] text-[var(--brand)]" : ""} />
             </button>
           </div>
+          <a data-testid="product-ask-gang" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Bro, should I cop this? ${p.name} · ${inr(p.price)}\n${window.location.origin}/product/${p.slug}`)}`}
+            className="mt-3 inline-flex items-center gap-2 py-2 text-xs font-bold uppercase tracking-wider text-zinc-600 hover:text-[var(--brand)] transition-colors"><MessageCircle size={14} />Not sure? Ask your gang on WhatsApp</a>
           {combo && (
             <RLink to={`/shop?category=${p.category}`} data-testid="product-combo-banner" className="mt-4 flex items-center gap-3 bg-[var(--brand)] text-white px-4 py-3 text-sm hover:bg-[var(--brand-dark)] transition-colors">
               <Sparkles size={16} className="shrink-0 wiggle" /><span><b>{combo.title}</b> · mix any designs, auto-applied in your bag</span>
@@ -232,6 +242,7 @@ export default function Product() {
         </div>
       </div>
       <Reviews product={p} />
+      <RecentlyViewed exclude={p.id} testid="pdp-recent-rail" />
       {related.length > 0 && <ProductRail testid="related-rail" eyebrow="Same energy" title="You'll also love" items={related} />}
       <div className={`fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t-2 border-zinc-900 pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ${sticky ? "translate-y-0" : "translate-y-full"}`}>
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-3 flex items-center gap-4">

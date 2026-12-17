@@ -2,15 +2,16 @@ import json
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import Response
 
-from ..auth import TEAM, current_member
+from ..auth import TEAM, current_member, optional_member
 from ..db import db, log, now_iso
 from ..models import OrderIn, QuoteIn, VerifyIn
 from ..security import rate_limit
-from ..services import fulfilment, notify, payments
+from ..services import fulfilment, notify, offers, payments, referrals
 from ..services.invoice import build_invoice
 from ..services import campaigns as cmp
 from ..services.pricing import quote
@@ -76,10 +77,24 @@ async def price_lines(raw: list, strict: bool = True) -> list:
     return items
 
 
-async def _quote(lines: list, code, gift_wrap: bool = False) -> dict:
+async def coupon_gate(c, member, ref) -> tuple:
+    """(coupon, reason): the coupon if this shopper may use it, else None plus why. Signed-out shoppers see the discount provisionally."""
+    if not c:
+        return c, ""
+    c = offers.with_defaults(c, notify.WELCOME_CODE)
+    paid = await db.orders.count_documents({"user_id": member["user_id"], "payment_status": "paid"}) if member and c.get("first_order_only") else 0
+    ref_ok = c.get("requires") == "referral" and (member is None or bool(await referrals.referrer_for(ref, member)))
+    reason = offers.coupon_block(c, member=member, paid_orders=paid, ref_ok=ref_ok, student_ok=offers.student_active(member, now_iso()), now=now_iso())
+    return (None, reason) if reason else (c, "")
+
+
+async def _quote(lines: list, code, gift_wrap: bool = False, member: Optional[dict] = None, ref: str = "") -> dict:
     code = (code or "").strip().upper() or None
     c = await db.coupons.find_one({"code": code}, {"_id": 0}) if code else None
+    c, reason = await coupon_gate(c, member, ref)
     q = quote(lines, c, code, await get_settings(), await cmp.live_campaign(), gift_wrap, await outfit_looks())
+    if reason:
+        q["coupon_error"] = reason
     if q.get("fit_need"):  # one half of a fit in the bag: the fit builder beats named looks (those pieces may land in combos)
         cats = ["sweatpants"] if q["fit_need"] == "bottom" else ["hoodies", "tees"]
         ids = [p["id"] async for p in db.products.find({"category": {"$in": cats}, **LIVE}, {"id": 1}).sort("sold", -1).limit(2)]
@@ -92,14 +107,29 @@ async def _quote(lines: list, code, gift_wrap: bool = False) -> dict:
 
 
 @router.post("/cart/quote", dependencies=[Depends(rate_limit("quote", 400, 600))])
-async def cart_quote(body: QuoteIn):
-    return await _quote(await price_lines(body.items, strict=False), body.coupon, body.gift_wrap)
+async def cart_quote(body: QuoteIn, member: Optional[dict] = Depends(optional_member)):
+    return await _quote(await price_lines(body.items, strict=False), body.coupon, body.gift_wrap, member, body.ref)
 
 
 async def build_order(body: OrderIn, member: dict) -> dict:
     items = await price_lines(body.items)
-    q = await _quote(items, body.coupon, body.gift_wrap)
-    return {"id": str(uuid.uuid4()), "order_number": f"HU{uuid.uuid4().int % 10**8:08d}", "user_id": member["user_id"],
+    code = (body.coupon or "").strip().upper()
+    raw = await db.coupons.find_one({"code": code}, {"_id": 0}) if code else None
+    c, reason = await coupon_gate(raw, member, body.ref)
+    if reason:  # not allowed to use it (used already, not a first order, no invite...): say so instead of charging the full price silently
+        raise HTTPException(400, reason)
+    q = await _quote(items, body.coupon, body.gift_wrap, member, body.ref)
+    referred_by = ref_code = None
+    if c and q["coupon"]:
+        phone = body.address.phone
+        if c.get("first_order_only") and await db.orders.count_documents({"address.phone": phone, "payment_status": "paid"}):
+            raise HTTPException(400, "This code is for first orders only")  # same number already ordered, even from another account
+        if c.get("requires") == "referral":
+            ref = await referrals.referrer_for(body.ref, member)
+            if not ref or await referrals.blocked_self_referral(ref, member, phone):
+                raise HTTPException(400, "This invite can't be used on your account")
+            referred_by, ref_code = ref["user_id"], ref["referral_code"]
+    return {"referred_by": referred_by, "ref_code": ref_code, "student_discount": bool(q["coupon"] == offers.STUDENT_CODE), "id": str(uuid.uuid4()), "order_number": f"HU{uuid.uuid4().int % 10**8:08d}", "user_id": member["user_id"],
             "email": member.get("email"), "items": items, "address": body.address.model_dump(), "subtotal": q["subtotal"],
             "combo_discount": q["combo_discount"], "combos": q["combos"], "festival_discount": q["festival_discount"], "festival": q["festival"], "look_discount": q["look_discount"], "looks": q["looks"],
             "gift_wrap": q["gift_wrap"], "gift_wrap_fee": q["gift_wrap_fee"], "gift_note": body.gift_note.strip() if q["gift_wrap"] else "", "gift_card": body.gift_card.strip() if q["gift_wrap"] and q.get("gift_wrap_festive") else "", "gift_wrap_festive": q.get("gift_wrap_festive"), "email_ref": body.email_ref, "marketing": body.marketing, "discount": q["discount"], "coupon": q["coupon"],
@@ -131,6 +161,9 @@ async def mark_paid(order: dict, payment_id: str) -> bool:
     res = await db.orders.update_one({"id": order["id"], "payment_status": {"$ne": "paid"}},
                                      {"$set": {"payment_status": "paid", "status": "placed", "razorpay_payment_id": payment_id}})
     if res.modified_count:
+        if order.get("coupon"):
+            await db.coupons.update_one({"code": order["coupon"]}, {"$inc": {"uses": 1}})
+        await referrals.record_paid(order)
         if not order.get("stock_held") and not await reserve(order["items"]):  # hold had expired before payment landed
             log.warning("paid order %s oversold; review stock", order["order_number"])
         return True

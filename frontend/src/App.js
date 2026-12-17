@@ -25,6 +25,8 @@ const Unsubscribe = lazy(() => import("@/pages/Unsubscribe"));
 const FitBuilder = lazy(() => import("@/pages/FitBuilder"));
 const Blog = lazy(() => import("@/pages/Blog"));
 const BlogPost = lazy(() => import("@/pages/BlogPost"));
+const Refer = lazy(() => import("@/pages/Refer"));
+const Student = lazy(() => import("@/pages/Student"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Support = lazy(() => import("@/pages/Support"));
 const About = lazy(() => import("@/pages/About"));
@@ -64,6 +66,8 @@ export default function App() {
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/order/:id" element={<OrderSuccess />} />
                   <Route path="/account" element={<Account />} />
+                  <Route path="/refer" element={<Refer />} />
+                  <Route path="/student" element={<Student />} />
                   <Route path="/wishlist" element={<Wishlist />} />
                   <Route path="/track" element={<Track />} />
                   <Route path="/drops/:slug" element={<Drop />} />

@@ -14,6 +14,7 @@ import { useJoinList } from "@/lib/useJoinList";
 import CopyCode, { AppliedNote } from "@/components/common/CopyCode";
 import Seo from "@/components/common/Seo";
 import ProductRail from "@/components/product/ProductRail";
+import RecentlyViewed from "@/components/product/RecentlyViewed";
 import Reveal from "@/components/common/Reveal";
 import InstaFeed from "@/components/common/InstaFeed";
 import CampaignBanner from "@/components/common/CampaignBanner";
@@ -225,6 +226,7 @@ export default function Home() {
       <Seo description="HuHuHu: Beyond Trends. Every Outfit Tells a Story. Oversized printed t-shirts, heavyweight hoodies & baggy sweatpants with desi meme graphics for Gen Z India. Secure UPI checkout, free shipping above ₹999." jsonLd={faqLd(config.content.faqs)} />
       {mobile ? (data.all.length ? <SaleCarousel data={data} fits={fits} /> : <SaleSkeleton />) : <Hero star={data.trending[0]} />}
       <CampaignBanner />
+      <RecentlyViewed testid="home-recent-rail" />
       <ProductRail testid="trending-rail" eyebrow="What India is buying" title="Trending right now" items={data.trending} link="/shop?tag=trending" />
       <FullFits />
       <FitOfWeek />

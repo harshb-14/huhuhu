@@ -45,7 +45,7 @@ export default function Footer() {
         <Col title="Help">
           <Link to="/about" data-testid="footer-about-link">About us</Link>
           <Link to="/support" data-testid="footer-raise-ticket">Raise a ticket</Link>
-          <Link to="/track">Track your order</Link><Link to="/account">My orders & invoices</Link>
+          <Link to="/track">Track your order</Link><Link to="/account">My orders & invoices</Link><Link to="/refer">Invite a friend, get ₹100</Link><Link to="/student">Student discount</Link>
           {policies.map((p) => <Link key={p.slug} to={`/policies/${p.slug}`}>{p.title}</Link>)}
           {config.support_email && <a href={`mailto:${config.support_email}`} className="break-all">{config.support_email}</a>}
         </Col>

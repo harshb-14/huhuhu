@@ -17,7 +17,6 @@ function Body() {
   useEffect(() => { toast.dismiss(); api("get", `/orders/${id}`).then(setO).catch(() => setO(false)); }, [id, api]);
   if (o === false) return <ErrorScreen kind="order" bleed />;
   if (!o) return <div className="h-96 bg-zinc-100 animate-pulse" />;
-  const eta = new Date(o.created_at); eta.setDate(eta.getDate() + 4);
   return (
     <div className="grid lg:grid-cols-12 gap-10">
       <div className="lg:col-span-7">
@@ -26,9 +25,14 @@ function Body() {
         <p className="text-zinc-600 mt-6 max-w-md">We're getting your order made now (each piece is printed fresh). Receipt sent to {o.address.email || o.email}. We'll email you when it ships, goes out for delivery and lands.</p>
         <div className="mt-8 grid grid-cols-2 gap-4 max-w-md">
           <div className="border border-zinc-200 p-4"><p className="chip text-zinc-500">Order no.</p><p data-testid="order-number" className="font-mono font-bold text-lg mt-1">{o.order_number}</p></div>
-          <div className="border border-zinc-200 p-4"><p className="chip text-zinc-500">Arrives by</p><p className="font-bold text-lg mt-1">{eta.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p></div>
+          <div className="border border-zinc-200 p-4"><p className="chip text-zinc-500">Next step</p><p className="font-bold text-lg mt-1 leading-tight">Tracking link by email</p></div>
         </div>
         <div className="mt-8 max-w-md"><OrderTracker status={o.status} /></div>
+        <div data-testid="order-share" className="mt-8 max-w-md border-2 border-dashed border-zinc-300 p-4">
+          <p className="font-bold">Show the gang your pick.</p>
+          <p className="text-sm text-zinc-600 mt-1">Tag us on Instagram when it arrives and we may feature your fit.</p>
+          <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Just ordered from HuHuHu. Check it out: ${window.location.origin}`)}`} className="btn-ghost mt-3 inline-flex h-10 items-center px-4 text-[11px]">Share on WhatsApp</a>
+        </div>
         <div className="flex gap-3 mt-10">
           <Link to="/shop?tag=trending" data-testid="continue-shopping-btn" className="btn-red h-12 px-6 inline-flex items-center text-xs">Keep shopping</Link>
           <button data-testid="download-invoice-btn" onClick={() => download(`/orders/${o.id}/invoice`, `HuHuHu-${o.order_number}.pdf`)} className="btn-dark h-12 px-6 inline-flex items-center gap-2 text-xs"><Download size={14} />Invoice</button>

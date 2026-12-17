@@ -4,7 +4,7 @@ Order field `fulfilment` = {state: sending|sent|failed, qikink_order_id, qikink_
 Per-product Qikink settings live in the `fulfilment_config` collection (kept out of the public product documents).
 """
 from ..db import db, log, now_iso
-from . import notify, qikink
+from . import notify, qikink, referrals
 from .qikink import QikinkError
 
 MAIL = ("shipped", "out_for_delivery", "delivered")
@@ -54,6 +54,8 @@ async def sync(order: dict) -> dict:
     res = await db.orders.find_one_and_update({"id": order["id"]}, {"$set": upd}, projection={"_id": 0}, return_document=True)
     if moved and stage in MAIL:
         await notify.order_email(res, stage)
+    if moved and stage == "delivered":
+        await referrals.on_delivered(res)
     return res
 
 

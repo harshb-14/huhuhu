@@ -62,10 +62,31 @@ function useBagLink() {
   }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+// A friend's invite link (/?ref=HUXXXXXX): check it's real, remember who sent it, put their ₹100 in the bag.
+function useRefLink() {
+  const { search, pathname } = useLocation();
+  const nav = useNavigate();
+  const { setCouponCode, setRef } = useStore();
+  useEffect(() => {
+    const sp = new URLSearchParams(search);
+    const code = (sp.get("ref") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!code) return;
+    sp.delete("ref");
+    nav({ pathname, search: sp.toString() }, { replace: true });
+    pub.get("/referral/check", { params: { code } }).then(({ data }) => {
+      if (!data.valid) return;
+      setRef({ code: data.code, from: data.from });
+      setCouponCode("FRIEND100");
+      toast.success(`${data.from} sent you ₹${data.perk} off your first order above ₹${data.min}`);
+    }).catch(() => {});
+  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export default function Layout() {
   const { pathname } = useLocation();
   usePresence(null);
   useBagLink();
+  useRefLink();
   const { config, cartOpen } = useStore();
   const idle = useIdle();
   useEffect(() => { loadGtm(config.gtm_id); }, [config.gtm_id]);

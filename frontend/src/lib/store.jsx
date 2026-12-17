@@ -29,18 +29,20 @@ function useRepricedCart(setCart) {
 }
 
 // Server quote is the single source of truth for combos, coupons and shipping.
-function useQuote(cart, couponCode, giftWrap) {
+function useQuote(cart, couponCode, giftWrap, ref, isSignedIn, api) {
   const [quote, setQuote] = useState(EMPTY_QUOTE);
   const seq = useRef(0);
   useEffect(() => {
     if (!cart.length) return setQuote(EMPTY_QUOTE);
     const id = ++seq.current;
     const t = setTimeout(() => {
-      pub.post("/cart/quote", { items: toItems(cart), coupon: couponCode || null, gift_wrap: giftWrap })
-        .then((r) => { if (id === seq.current) setQuote(r.data); }).catch(() => {});
+      const body = { items: toItems(cart), coupon: couponCode || null, gift_wrap: giftWrap, ref: ref?.code || "" };
+      // signed in: the server also checks whether this person may use the code (first order, invite, student)
+      (isSignedIn ? api("post", "/cart/quote", body) : pub.post("/cart/quote", body).then((r) => r.data))
+        .then((d) => { if (id === seq.current) setQuote(d); }).catch(() => {});
     }, 200);
     return () => clearTimeout(t);
-  }, [cart, couponCode, giftWrap]);
+  }, [cart, couponCode, giftWrap, ref, isSignedIn, api]);
   return quote;
 }
 
@@ -63,6 +65,7 @@ export function StoreProvider({ children }) {
   const [wish, setWish] = usePersisted("hu_wish", []);
   const [recent, setRecent] = usePersisted("hu_recent", []);
   const [couponCode, setCouponCode] = usePersisted("hu_coupon", "");
+  const [ref, setRef] = usePersisted("hu_ref", null);  // {code, from}: a friend's invite link we landed on
   const [cartOpen, setCartOpen] = useState(false);
   const [config, setConfig] = useState(() => {
     try { return { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}") }; } catch { return DEFAULT_CONFIG; }
@@ -72,7 +75,7 @@ export function StoreProvider({ children }) {
   const [giftWrap, setGiftWrap] = usePersisted("hu_giftwrap", false);
   const [giftNote, setGiftNote] = usePersisted("hu_giftnote", "");
   const [giftCard, setGiftCard] = usePersisted("hu_giftcard", "");
-  const quote = useQuote(cart, couponCode, giftWrap);
+  const quote = useQuote(cart, couponCode, giftWrap, ref, isSignedIn, api);
   const [sizeMem, setSizeMem] = usePersisted("hu_sizes", {});
   const syncContact = useCartSync(cart, wish, sizeMem, isSignedIn, api);
   const sizeFor = useCallback((p) => {  // the shopper's usual size for this kind of piece, if it's in stock
@@ -142,9 +145,9 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => ({
     cart, wish, recent, cartOpen, setCartOpen, addToCart, sizeFor, updateQty, clearCart, toggleWish, inWish, trackView, syncContact,
-    count, subtotal, couponCode, setCouponCode, claimCode, quote, config, me, giftWrap, setGiftWrap, giftNote, setGiftNote, giftCard, setGiftCard,
+    count, subtotal, couponCode, setCouponCode, claimCode, ref, setRef, quote, config, me, giftWrap, setGiftWrap, giftNote, setGiftNote, giftCard, setGiftCard,
     setContent: (content) => setConfig((c) => ({ ...c, content })),
-  }), [cart, wish, recent, cartOpen, addToCart, sizeFor, updateQty, clearCart, toggleWish, inWish, trackView, syncContact, count, subtotal, couponCode, setCouponCode, claimCode, quote, config, me, giftWrap, setGiftWrap, giftNote, setGiftNote, giftCard, setGiftCard]);
+  }), [cart, wish, recent, cartOpen, addToCart, sizeFor, updateQty, clearCart, toggleWish, inWish, trackView, syncContact, count, subtotal, couponCode, setCouponCode, claimCode, ref, setRef, quote, config, me, giftWrap, setGiftWrap, giftNote, setGiftNote, giftCard, setGiftCard]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

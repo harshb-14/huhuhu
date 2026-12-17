@@ -95,6 +95,7 @@ html, body { overflow-x: clip; }
 
 /* Receipt-style card with a zigzag bottom edge (Full Fits) */
 .hu-receipt { --z: 10px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%; }
+.shake { animation: shake .4s ease-in-out; }
 @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 #root img:not([data-loaded]):not([data-instant]):not([src$=".gif"]):not([src$=".svg"]) { opacity: 0; }
@@ -165,4 +166,4 @@ html, body { overflow-x: clip; }
 .stagger > *:nth-child(4n+3) { animation-delay: 120ms; }
 .stagger > *:nth-child(4n+4) { animation-delay: 180ms; }
 button, a, [role="button"], select, input { -webkit-tap-highlight-color: transparent; }
-@media (prefers-reduced-motion: reduce) { .nav-link::after, .menu-pop { transition: none; } .heart-pop, .bump, .stagger > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nav-link::after, .menu-pop { transition: none; } .heart-pop, .bump, .shake, .stagger > * { animation: none; } }

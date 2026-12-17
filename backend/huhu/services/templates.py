@@ -259,3 +259,18 @@ def ticket_email(tk: dict, kind: str, site: str) -> tuple:
     body = (f'{h1(no + " is resolved.")}<p>Hey {name}, we’ve marked your ticket as resolved. If anything still isn’t right, raise a new ticket '
             f'and mention {no}. We’re on it.</p>{button(url(site, "/support"), "Raise another ticket", ghost=True)}')
     return (f"Ticket {no} resolved", layout(site, "Your concern has been resolved.", body, "You got this because you raised a support ticket."))
+
+
+def referral_reward(name: str, code: str, value: int, minimum: int, days: int, site: str) -> tuple:
+    body = (f'{h1("Your friend’s order arrived. You earned " + inr(value) + ".")}<p>Hey {escape(name)}, thanks for bringing someone to {escape(brand())}. '
+            f'Here’s your reward, one use, valid for {days} days on orders of {inr(minimum)}+.</p>'
+            f'<p style="border:2px dashed {INK};padding:16px;text-align:center"><b style="font-size:24px;color:{RED};letter-spacing:2px">{escape(code)}</b></p>'
+            f'{button(url(site, "/shop"), "Spend it")}{button(url(site, "/refer"), "Invite another friend", ghost=True)}')
+    return (f"You earned {inr(value)} off", layout(site, f"{code}: {inr(value)} off your next order.", body, "You got this because a friend you invited received their order."))
+
+
+def student_code(code: str, minutes: int, site: str) -> tuple:
+    body = (f'{h1("Your student verification code")}<p>Use this code to confirm your college email. It expires in {minutes} minutes.</p>'
+            f'<p style="border:2px dashed {INK};padding:16px;text-align:center"><b style="font-size:30px;letter-spacing:6px">{escape(code)}</b></p>'
+            f'<p style="font-size:13px;color:{MUTED}">Didn’t ask for this? Ignore this email. Nothing changes on your account.</p>')
+    return (f"{code} is your {brand()} student code", layout(site, f"Your code is {code}.", body, "You got this because someone entered this college email for the HuHuHu student discount."))

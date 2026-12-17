@@ -60,11 +60,11 @@ function Summary() {
 }
 
 function CheckoutForm() {
-  const { cart, couponCode, clearCart, config, quote, syncContact, giftWrap, giftNote, setGiftWrap, setGiftNote, giftCard } = useStore();
+  const { cart, couponCode, ref, clearCart, config, quote, syncContact, giftWrap, giftNote, setGiftWrap, setGiftNote, giftCard } = useStore();
   const { user } = useUser();
   const api = useAuthedApi();
   const nav = useNavigate();
-  const [addr, setAddr] = useState(() => { const a = JSON.parse(localStorage.getItem("hu_addr") || "null"); return a ? { ...a, state: STATES.find((x) => x.toLowerCase() === String(a.state || "").trim().toLowerCase()) || "" } : { name: user?.fullName || "", phone: "", email: user?.primaryEmailAddress?.emailAddress || "", line1: "", line2: "", city: "", state: "", pincode: "" }; });
+  const [addr, setAddr] = useState(() => { const a = JSON.parse(localStorage.getItem("hu_addr") || "null"); return a ? { ...a, state: STATES.find((x) => x.toLowerCase() === String(a.state || "").trim().toLowerCase()) || "" } : { name: user?.fullName || "", phone: (user?.primaryPhoneNumber?.phoneNumber || "").replace(/\D/g, "").slice(-10), email: user?.primaryEmailAddress?.emailAddress || "", line1: "", line2: "", city: "", state: "", pincode: "" }; });
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState({});
   const [optIn, setOptIn] = useState(false);
@@ -87,7 +87,7 @@ function CheckoutForm() {
     setBusy(true);
     localStorage.setItem("hu_addr", JSON.stringify(addr));
     try {
-      const res = await api("post", "/orders", { items: cart.map(({ product_id, color, size, qty }) => ({ product_id, color, size, qty })), address: addr, coupon: couponCode || null, payment_method: "razorpay", gift_wrap: giftWrap, gift_note: giftWrap ? giftNote : "", gift_card: giftWrap && config.campaign ? giftCard : "", marketing: optIn, email_ref: emailRef() });
+      const res = await api("post", "/orders", { items: cart.map(({ product_id, color, size, qty }) => ({ product_id, color, size, qty })), address: addr, coupon: couponCode || null, ref: ref?.code || "", payment_method: "razorpay", gift_wrap: giftWrap, gift_note: giftWrap ? giftNote : "", gift_card: giftWrap && config.campaign ? giftCard : "", marketing: optIn, email_ref: emailRef() });
       if (!(await loadRzp())) throw new Error("Couldn't load payment window");
       const rzp = new window.Razorpay({
         key: res.razorpay.key_id, amount: res.razorpay.amount, currency: "INR", order_id: res.razorpay.order_id,
@@ -95,7 +95,7 @@ function CheckoutForm() {
         prefill: { name: addr.name, contact: addr.phone, email: user?.primaryEmailAddress?.emailAddress },
         handler: async (r) => {
           try { await api("post", `/orders/${res.order.id}/verify`, r); track("purchase", { value: res.order.total, transaction_id: res.order.order_number }); clearCart(); setGiftWrap(false); setGiftNote(""); nav(`/order/${res.order.id}`); }
-          catch (er) { toast.error(errMsg(er)); }
+          catch { clearCart(); toast.warning("We got your payment and are confirming it. You'll get an email shortly. Check My orders in a minute.", { duration: 9000 }); nav("/account"); }
         },
         modal: { ondismiss: () => { setBusy(false); toast("Payment cancelled. Your bag is still here."); } },
       });

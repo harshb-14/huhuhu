@@ -108,12 +108,14 @@ class OrderIn(BaseModel):
     gift_card: str = Field("", max_length=60)
     email_ref: str = Field("", max_length=20, pattern=r"^[A-Za-z0-9_-]*$")
     marketing: bool = False
+    ref: str = Field("", max_length=20, pattern=r"^[A-Za-z0-9 _-]*$")
 
 
 class QuoteIn(BaseModel):
     items: List[CartItem] = Field(max_length=30)
     coupon: Optional[str] = Field(None, max_length=40)
     gift_wrap: bool = False
+    ref: str = Field("", max_length=20, pattern=r"^[A-Za-z0-9 _-]*$")
 
 
 class CartSyncIn(QuoteIn):

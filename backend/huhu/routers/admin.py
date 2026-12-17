@@ -9,7 +9,7 @@ from ..auth import IN_ENV, ROLES, TEAM, admin_only, effective_role, team_only
 from ..db import db, now_iso
 from ..models import InviteIn, QikinkCfg, StockIn, CollectionIn, ComboIn, CouponIn, ProductIn, RoleIn, SettingsIn, StatusIn
 from ..seed import THEMES
-from ..services import email as mail, media, notify, fulfilment, payments, qikink, shiprocket
+from ..services import email as mail, media, notify, fulfilment, payments, qikink, referrals, shiprocket
 from .orders import reserve, restock
 from .store import get_settings
 
@@ -128,6 +128,8 @@ async def order_status(oid: str, body: StatusIn, bg: BackgroundTasks):
     res = await db.orders.find_one_and_update({"id": oid}, {"$set": upd}, projection={"_id": 0}, return_document=ReturnDocument.AFTER)
     if body.status != o["status"] and body.status in notify.ORDER_KINDS and body.status != "placed":
         bg.add_task(notify.order_email, res, body.status)
+    if body.status == "delivered" and o["status"] != "delivered":
+        bg.add_task(referrals.on_delivered, res)
     return res
 
 

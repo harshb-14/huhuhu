@@ -1,7 +1,7 @@
 import asyncio
 import os
 import requests
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from pymongo import ReturnDocument
 
 try:
@@ -50,7 +50,7 @@ async def _first_role(prof: dict) -> str:
 async def current_member(user: dict = Depends(require_user)) -> dict:
     uid = user["user_id"]
     member = await db.users.find_one({"user_id": uid}, {"_id": 0})
-    if member is None or not member.get("role") or not member.get("email"):
+    if member is None or not member.get("role") or "email" not in member:  # phone-only accounts store "" once, so Clerk is asked once, not on every request
         prof = _clerk_profile(uid)
         role = (member or {}).get("role") or await _first_role(prof)
         member = await db.users.find_one_and_update(
@@ -64,6 +64,16 @@ async def current_member(user: dict = Depends(require_user)) -> dict:
     if member.get("env") != ENV:
         await db.users.update_one({"user_id": uid}, {"$set": {"env": ENV}})
     return {**member, "env": ENV, "role": effective_role(member["role"])}
+
+
+async def optional_member(request: Request):
+    """The signed-in member if a valid session came with the request, else None (for public endpoints that personalise)."""
+    if not request.headers.get("authorization"):
+        return None
+    try:
+        return await current_member(require_user(request))
+    except HTTPException:
+        return None
 
 
 def require_role(*roles: str):
