@@ -15,7 +15,7 @@ const SearchDialog = lazy(() => import("./SearchDialog"));
 function StoriesMenu({ cols, ink }) {
   return (
     <div className="relative group">
-      <Link to="/collections" className={`block whitespace-nowrap text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider ${ink ? "hdr-ink" : "text-[var(--brand)]"}`}>Stories</Link>
+      <Link to="/collections" className={`block whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider ${ink ? "hdr-ink" : "text-[var(--brand)]"}`}>Stories</Link>
       <div className="absolute left-0 top-full pt-4 hidden group-hover:block">
         <div className="bg-white border-2 border-zinc-900 p-2 w-72 shadow-xl">
           {cols.map((c) => (
@@ -74,14 +74,14 @@ export default function Header() {
           </SheetContent>
         </Sheet>
         <Link to="/" data-testid="header-logo" aria-label="HuHuHu home" className="shrink-0"><Logo eager light={fest.dark} className={`transition-[height] duration-300 ${scrolled ? "h-10" : "h-11 md:h-14"}`} /></Link>
-        <div className="hidden lg:flex items-start h-6 shrink-0 ml-5 xl:ml-8"><StoriesMenu cols={cols} ink={fest.festive} /></div>
-        <nav className="hidden lg:flex flex-1 flex-wrap items-center content-start h-6 gap-x-3 xl:gap-x-5 gap-y-8 ml-3 xl:ml-5 min-w-0 overflow-hidden">
+        <div className="hidden lg:flex items-start h-6 shrink-0 ml-5 xl:ml-8 xl:mr-2"><StoriesMenu cols={cols} ink={fest.festive} /></div>
+        <nav className="hidden lg:flex flex-1 flex-wrap items-center content-start h-6 gap-x-3 xl:gap-x-5 gap-y-8 min-w-0 overflow-hidden">
           {LINKS.map((l) => (
-            <NavLink key={l.to} to={l.to} data-testid={`nav-${l.label.toLowerCase().replace(/\s+/g, "-")}`} className="whitespace-nowrap text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wide xl:tracking-wider hdr-ink opacity-90 hover:opacity-100 relative group">
+            <NavLink key={l.to} to={l.to} data-testid={`nav-${l.label.toLowerCase().replace(/\s+/g, "-")}`} className="whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wide xl:tracking-wider hdr-ink opacity-90 hover:opacity-100 relative group">
               {l.label}<span className="absolute -bottom-1 left-0 h-[2px] w-0 bg-[var(--brand)] group-hover:w-full transition-[width] duration-200" />
             </NavLink>
           ))}
-          <NavLink to="/blog" data-testid="nav-journal" className="hidden 2xl:block whitespace-nowrap text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider hdr-ink opacity-90 hover:opacity-100">Journal</NavLink>
+          <NavLink to="/blog" data-testid="nav-journal" className="hidden 2xl:block whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider hdr-ink opacity-90 hover:opacity-100">Journal</NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-0.5">
           {drop && <Link to={`/drops/${drop.slug}`} data-testid="nav-drop" className={`hidden 2xl:inline-block shrink-0 mr-2 whitespace-nowrap text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider ${fest.festive ? "bg-[var(--hdr-btn)]" : "bg-[var(--brand)]"} text-white px-2.5 py-1 wiggle`}>{drop.name}</Link>}
