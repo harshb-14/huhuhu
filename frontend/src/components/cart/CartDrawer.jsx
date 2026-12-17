@@ -121,8 +121,6 @@ export default function CartDrawer() {
           <>
             <div data-testid="cart-scroll" className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
             <ShipMeter />
-            <ComboNudge onNavigate={() => setCartOpen(false)} />
-            <LookNudge close={() => setCartOpen(false)} />
             <div>
               {cart.map((i) => (
                 <div key={lineKey(i)} data-testid={`cart-item-${i.slug}-${i.color}-${i.size}`} className="flex gap-4 px-6 py-5 border-b border-zinc-200">
@@ -149,6 +147,8 @@ export default function CartDrawer() {
               ))}
               <Upsell />
             </div>
+            <ComboNudge onNavigate={() => setCartOpen(false)} />
+            <LookNudge close={() => setCartOpen(false)} />
             <div className="border-t border-zinc-200 px-6 pt-6 pb-2 bg-zinc-50">
               <CouponBox />
               <Totals />

@@ -103,16 +103,16 @@ def order_confirmed(o: dict, site: str) -> tuple:
             f'<td style="padding:14px;vertical-align:top"><b style="color:{MUTED};font-size:11px;letter-spacing:1px">ORDER</b><br>{escape(o["order_number"])}<br>'
             f'{escape(o["created_at"][:10])}<br>Paid online (Razorpay)<br><br><b style="color:{MUTED};font-size:11px;letter-spacing:1px">ARRIVES IN</b><br>3–7 working days</td></tr></table>')
     body = (f'{h1("Order confirmed. Your story ships soon.")}<p>Hey {first}, thanks for shopping with {escape(brand())}! '
-            f'We’re packing order <b>{escape(o["order_number"])}</b> now and will email you the tracking link the moment it ships.</p>'
+            f'We’re making order <b>{escape(o["order_number"])}</b> now (each piece is printed fresh for you) and will email you the tracking link the moment it ships.</p>'
             f'{item_rows(o["items"])}{totals(o)}{gift}{meta}'
             f'{button(url(site, "/order/" + o["id"]), "View order & download GST invoice")}'
             f'<p style="font-size:13px;color:{MUTED}">Size not right? Exchanges are easy within 7 days of delivery. See our returns policy below.</p>')
-    return (f'Order {o["order_number"]} confirmed | {brand()}', layout(site, f'We’re packing order {o["order_number"]}. Total {inr(o["total"])}.', body,
+    return (f'Order {o["order_number"]} confirmed | {brand()}', layout(site, f'We’re making order {o["order_number"]} for you. Total {inr(o["total"])}.', body,
                                                                        "You got this because you placed an order."))
 
 
 UPDATES = {
-    "shipped": ("Your order is on its way", "It’s packed, sealed and with the courier. Track it any time below.", "Track my order"),
+    "shipped": ("Your order is on its way", "It’s printed, packed and with the courier. Track it any time below.", "Track my order"),
     "out_for_delivery": ("Out for delivery today", "Your order is with the delivery partner and should reach you today. Keep your phone close.", "Track my order"),
     "delivered": ("Delivered. Time to style it.", "Your order has been delivered. Wear it, post it, tag us. And tell us what you think: a quick review helps other shoppers pick their size.", "Write a review"),
     "cancelled": ("Your order is cancelled", "Your order has been cancelled.", "Shop again"),
@@ -124,7 +124,9 @@ def order_update(o: dict, kind: str, site: str) -> tuple:
     first = escape(o["address"]["name"].split()[0])
     extra = ""
     if kind == "shipped" and o.get("awb"):
-        extra = f'<p style="background:#fafafa;padding:12px 14px;font-size:14px">Courier: <b>{escape(o.get("courier") or "Our delivery partner")}</b><br>Tracking number: <b>{escape(o["awb"])}</b></p>'
+        courier_link = (f'<br><a href="{escape(o["tracking_link"])}" style="color:{RED};font-weight:bold">Track on the courier’s site</a>'
+                        if str(o.get("tracking_link") or "").startswith("https://") else "")
+        extra = f'<p style="background:#fafafa;padding:12px 14px;font-size:14px">Courier: <b>{escape(o.get("courier") or "Our delivery partner")}</b><br>Tracking number: <b>{escape(o["awb"])}</b>{courier_link}</p>'
     if kind == "cancelled" and o.get("payment_status") == "paid":
         extra = f'<p>Your refund of <b>{inr(o["total"])}</b> goes back to the original payment method. Banks usually take 5–7 working days to show it.</p>'
     if kind == "delivered":

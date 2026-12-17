@@ -68,9 +68,14 @@ export default function Shop() {
         {[Object.entries(CATS).map(([k, v]) => <Chip key={k} testid={`filter-category-${k}`} active={f.category === k} onClick={() => set("category", k)}>{v}</Chip>),
           Object.entries(TAGS).filter(([k]) => !["launch", "meme"].includes(k) || f.tag === k).map(([k, v]) => <Chip key={k} testid={`filter-tag-${k}`} active={f.tag === k} onClick={() => set("tag", k)}>{v}</Chip>),
           SIZES.map((s) => <Chip key={s} testid={`filter-size-${s}`} active={f.size === s} onClick={() => set("size", s)}>{s}</Chip>),
-          PRICES.map(([v, l]) => <Chip key={v} testid={`filter-price-${v}`} active={f.max_price === String(v)} onClick={() => set("max_price", v)}>{l}</Chip>)].map((g, i) => (
-          <div key={i} className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap md:items-center md:overflow-visible">
-            {g}{i < 3 && <span className="hidden md:block w-px h-6 bg-zinc-200 mx-1" />}
+          PRICES.map(([v, l]) => <Chip key={v} testid={`filter-price-${v}`} active={f.max_price === String(v)} onClick={() => set("max_price", v)}>{l}</Chip>)]
+          .reduce((rows, g, i) => { (rows[i >> 1] = rows[i >> 1] || []).push(g); return rows; }, []).map((row, r) => (
+          <div key={r} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:contents">
+            {row.map((g, i) => (
+              <div key={i} className="flex shrink-0 gap-2 md:mx-0 md:shrink md:flex-wrap md:items-center md:px-0">
+                {g}{(r * 2 + i) < 3 && <span className="hidden md:block w-px h-6 bg-zinc-200 mx-1" />}
+              </div>
+            ))}
           </div>
         ))}
       </div>

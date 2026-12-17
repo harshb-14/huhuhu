@@ -30,7 +30,9 @@ function Orders() {
             <div className="mt-5"><OrderTracker status={o.status} /></div>
             <div className="flex gap-4 mt-4" onClick={(e) => e.preventDefault()}>
               <button data-testid={`invoice-${o.order_number}`} onClick={() => download(`/orders/${o.id}/invoice`, `HuHuHu-${o.order_number}.pdf`)} className="chip flex items-center gap-1 hover:text-[var(--brand)]"><Download size={12} />Invoice</button>
-              {o.awb && <span className="chip flex items-center gap-1 text-zinc-600"><Truck size={12} />{o.courier} {o.awb}</span>}
+              {o.awb && (o.tracking_link
+                ? <a href={o.tracking_link} target="_blank" rel="noreferrer" data-testid={`courier-track-${o.order_number}`} className="chip flex items-center gap-1 py-1 text-zinc-700 underline underline-offset-2 hover:text-[var(--brand)]"><Truck size={12} />Track with {o.courier || "courier"}</a>
+                : <span className="chip flex items-center gap-1 text-zinc-600"><Truck size={12} />{o.courier} {o.awb}</span>)}
             </div>
           </Link>
         ))}

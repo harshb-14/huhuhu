@@ -34,7 +34,7 @@ export default function Track() {
         <div data-testid="track-result" className="box p-6 mt-8">
           <div className="flex flex-wrap justify-between gap-3">
             <div><p className="font-mono font-bold text-lg">{res.order_number}</p><p className="text-xs text-zinc-500">Placed {new Date(res.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</p></div>
-            {res.awb && <p className="text-sm"><b>{res.courier || "Courier"}</b> · AWB <span className="font-mono">{res.awb}</span></p>}
+            {res.awb && <p className="text-sm"><b>{res.courier || "Courier"}</b> · AWB <span className="font-mono">{res.awb}</span>{res.tracking_link && <> · <a href={res.tracking_link} target="_blank" rel="noreferrer" data-testid="courier-track-link" className="font-semibold underline underline-offset-2 hover:text-[var(--brand)]">Live courier tracking</a></>}</p>}
           </div>
           <div className="flex gap-2 mt-4">{res.items.map((i) => <img key={i.name + i.image} src={cdn(i.image, 120)} alt={i.name} className="h-16 w-12 object-cover" />)}</div>
           <div className="mt-6"><OrderTracker status={res.status} /></div>

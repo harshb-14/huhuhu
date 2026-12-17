@@ -23,7 +23,7 @@ function Body() {
       <div className="lg:col-span-7">
         <p className="font-marker text-3xl text-[var(--brand)] -rotate-2">huhuhu! your story begins.</p>
         <h1 className="font-display text-6xl md:text-8xl uppercase leading-[.9] mt-3">Order<br />locked in.</h1>
-        <p className="text-zinc-600 mt-6 max-w-md">We're packing your order now. Receipt sent to {o.address.email || o.email}. We'll email you when it ships, goes out for delivery and lands.</p>
+        <p className="text-zinc-600 mt-6 max-w-md">We're getting your order made now (each piece is printed fresh). Receipt sent to {o.address.email || o.email}. We'll email you when it ships, goes out for delivery and lands.</p>
         <div className="mt-8 grid grid-cols-2 gap-4 max-w-md">
           <div className="border border-zinc-200 p-4"><p className="chip text-zinc-500">Order no.</p><p data-testid="order-number" className="font-mono font-bold text-lg mt-1">{o.order_number}</p></div>
           <div className="border border-zinc-200 p-4"><p className="chip text-zinc-500">Arrives by</p><p className="font-bold text-lg mt-1">{eta.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p></div>

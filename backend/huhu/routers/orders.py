@@ -190,7 +190,8 @@ async def razorpay_webhook(request: Request, bg: BackgroundTasks):
 
 @router.get("/orders/mine")
 async def my_orders(member: dict = Depends(current_member)):
-    return await db.orders.find({"user_id": member["user_id"], "status": {"$ne": "pending"}}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    # `fulfilment` holds supplier ids and internal error text: never sent to customers.
+    return await db.orders.find({"user_id": member["user_id"], "status": {"$ne": "pending"}}, {"_id": 0, "fulfilment": 0}).sort("created_at", -1).to_list(200)
 
 
 async def _owned(order_id: str, member: dict) -> dict:
@@ -203,7 +204,10 @@ async def _owned(order_id: str, member: dict) -> dict:
 
 @router.get("/orders/{order_id}")
 async def get_order(order_id: str, member: dict = Depends(current_member)):
-    return await _owned(order_id, member)
+    o = await _owned(order_id, member)
+    if member["role"] not in TEAM:
+        o.pop("fulfilment", None)
+    return o
 
 
 @router.get("/orders/{order_id}/invoice")

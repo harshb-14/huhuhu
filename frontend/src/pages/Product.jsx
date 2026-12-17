@@ -29,8 +29,8 @@ function PincodeCheck() {
   const check = (e) => {
     e.preventDefault();
     if (!/^[1-9]\d{5}$/.test(pin)) return setMsg("Enter a valid 6-digit pincode");
-    const d = new Date(); d.setDate(d.getDate() + 2 + (Number(pin[0]) % 3));
-    setMsg(`Estimated delivery by ${d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}. Free shipping above ₹999.`);
+    // No made-up dates: each piece is printed to order, so the real courier date arrives in the tracking link.
+    setMsg("We deliver across India. Free shipping above ₹999, and you get a tracking link by email as soon as it ships.");
   };
   return (
     <form onSubmit={check} className="mt-6">
@@ -210,7 +210,7 @@ export default function Product() {
           )}
           <PaymentLogos size="sm" className="mt-4" />
           <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-            {[[ShieldCheck, "100% secure payment"], [RotateCcw, "Tension-free exchange"], [Truck, "Ships in 24 hours"]].map(([I, t]) => (
+            {[[ShieldCheck, "100% secure payment"], [RotateCcw, "Tension-free exchange"], [Truck, "Made fresh, tracked"]].map(([I, t]) => (
               <div key={t} className="border border-zinc-200 py-3"><I size={16} className="mx-auto text-zinc-700" /><p className="text-[11px] text-zinc-600 mt-1.5">{t}</p></div>
             ))}
           </div>
@@ -227,7 +227,7 @@ export default function Product() {
           <Accordion type="single" collapsible defaultValue="d" className="mt-6">
             <AccordionItem value="d"><AccordionTrigger className="font-bold uppercase text-sm tracking-wide">Fabric & fit</AccordionTrigger><AccordionContent className="text-zinc-600 leading-relaxed">{p.description}</AccordionContent></AccordionItem>
             <AccordionItem value="c"><AccordionTrigger className="font-bold uppercase text-sm tracking-wide">Wash care</AccordionTrigger><AccordionContent className="text-zinc-600">Machine wash cold, inside out. Don't iron directly on the print. Dry in shade.</AccordionContent></AccordionItem>
-            <AccordionItem value="s"><AccordionTrigger className="font-bold uppercase text-sm tracking-wide">Shipping & returns</AccordionTrigger><AccordionContent className="text-zinc-600">Ships in 24 hours. Delivered in 2-5 days across India. Free shipping over ₹999. Tension-free exchange within 7 days.</AccordionContent></AccordionItem>
+            <AccordionItem value="s"><AccordionTrigger className="font-bold uppercase text-sm tracking-wide">Shipping & returns</AccordionTrigger><AccordionContent className="text-zinc-600">Every piece is printed fresh for you, then shipped with a tracking link by email. Free shipping over ₹999. Tension-free exchange within 7 days.</AccordionContent></AccordionItem>
           </Accordion>
         </div>
       </div>

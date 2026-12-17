@@ -3,7 +3,7 @@ import { Layers, ShieldCheck, Truck, Headphones } from "lucide-react";
 const ITEMS = [
   [Layers, "Crafted", "not massed", "40 pieces per design. Thick cotton, prints that never crack"],
   [ShieldCheck, "Smooth & secure", "checkout", "UPI, cards, netbanking & wallets via Razorpay"],
-  [Truck, "Delivered", "on point", "Shipped in 24h, at your door in 2-5 days"],
+  [Truck, "Delivered", "on point", "Printed fresh for you, tracking link by email"],
   [Headphones, "No stress", "just support", "Real humans on WhatsApp, tension-free exchange"],
 ];
 
