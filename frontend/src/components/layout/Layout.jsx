@@ -6,7 +6,8 @@ import Footer from "./Footer";
 import WhatsAppButton from "./WhatsAppButton";
 import SocialProof from "@/components/common/SocialProof";
 import { usePresence } from "@/lib/proof";
-import { loadGtm, track, captureEmailClick } from "@/lib/analytics";
+import { ecom, cartItems } from "@/lib/dl";
+import { track, captureEmailClick } from "@/lib/analytics";
 import { pub } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { festOf } from "@/lib/fest";
@@ -87,11 +88,11 @@ export default function Layout() {
   usePresence(null);
   useBagLink();
   useRefLink();
-  const { config, cartOpen } = useStore();
+  const { config, cartOpen, cart } = useStore();
   const idle = useIdle();
-  useEffect(() => { loadGtm(config.gtm_id); }, [config.gtm_id]);
   useEffect(() => { captureEmailClick((tid) => pub.post("/e/click", { tid }).catch(() => {})); }, [pathname]);
   useEffect(() => { track("page_view", { page_path: pathname }); }, [pathname]);
+  useEffect(() => { if (cartOpen && cart.length) ecom("view_cart", cartItems(cart)); }, [cartOpen]); // eslint-disable-line
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900 [overflow-x:clip]">
       <BootGate />

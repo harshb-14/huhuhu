@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useAuth } from "@clerk/react";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
+import { ecom, itemOf, push } from "@/lib/dl";
 import { pub, useAuthedApi, cachedGet } from "@/lib/api";
 import { lineKey, stockOf } from "@/lib/format";
 
@@ -94,13 +95,14 @@ export function StoreProvider({ children }) {
   }, [config.theme]);
   useEffect(() => {
     if (!isSignedIn) return setMe(null);
-    api("get", "/me").then(setMe).catch(() => setMe(null));
+    api("get", "/me").then((m) => { setMe(m); if (m?.id && !sessionStorage.getItem("hu_dl_login")) { sessionStorage.setItem("hu_dl_login", "1"); push("login", { method: "phone", user_id: m.id }); } }).catch(() => setMe(null));
   }, [isSignedIn, api]);
 
   const addToCart = useCallback((p, color, size, qty = 1, open = true) => {
     const image = p.colors?.find((c) => c.name === color)?.image || p.images[0];
     const item = { product_id: p.id, slug: p.slug, name: p.name, image, price: p.price, mrp: p.mrp, category: p.category, color, size, qty };
     track("add_to_cart", { product_id: p.id, value: p.price * qty, item_name: p.name, size, color });
+    ecom("add_to_cart", [itemOf(p, { qty, color, size })]);
     setCart((c) => {
       const i = c.findIndex((x) => lineKey(x) === lineKey(item));
       if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: Math.min(10, x.qty + qty) } : x));
@@ -117,6 +119,7 @@ export function StoreProvider({ children }) {
     if (at < 0) return;
     const item = cart[at];
     track("remove_from_cart", { product_id: item.product_id, value: item.price * item.qty, item_name: item.name });
+    ecom("remove_from_cart", [itemOf(item, { qty: item.qty, color: item.color, size: item.size })]);
     setCart((c) => c.filter((x) => lineKey(x) !== key));
     toast(`${item.name} removed`, {
       description: `${item.color} / ${item.size}`,
@@ -136,6 +139,7 @@ export function StoreProvider({ children }) {
       toast("Removed from wishlist", { action: { label: "Undo", onClick: () => setWish((w) => (w.some((x) => x.id === p.id) ? w : [...w, p])) } });
     } else {
       setWish((w) => [...w, p]);
+      ecom("add_to_wishlist", [itemOf(p)]);
       toast("Saved to wishlist");
     }
   }, [wish, setWish]);

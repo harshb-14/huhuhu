@@ -5,6 +5,7 @@ import { Show } from "@clerk/react";
 import { useAuthedApi, useDownload } from "@/lib/api";
 import { Download } from "lucide-react";
 import { inr } from "@/lib/format";
+import { purchase, push } from "@/lib/dl";
 import OrderTracker from "@/components/common/OrderTracker";
 import ErrorScreen from "@/components/common/ErrorScreen";
 import Seo from "@/components/common/Seo";
@@ -18,6 +19,7 @@ function Body() {
   const [ref, setRef] = useState(null);
   useEffect(() => { api("get", "/referral/me").then(setRef).catch(() => {}); }, [api]);
   useEffect(() => { toast.dismiss(); api("get", `/orders/${id}`).then(setO).catch(() => setO(false)); }, [id, api]);
+  useEffect(() => { if (o && o.payment_status === "paid") purchase(o); }, [o]);
   if (o === false) return <ErrorScreen kind="order" bleed />;
   if (!o) return <OrderSk />;
   return (
@@ -34,7 +36,7 @@ function Body() {
         <div data-testid="order-share" className="mt-8 max-w-md border-2 border-dashed border-zinc-300 p-4">
           <p className="font-bold">{ref ? `Send a friend ₹${ref.friend_perk} off. Get ₹${ref.reward} when theirs arrives.` : "Show the gang your pick."}</p>
           <p className="text-sm text-zinc-600 mt-1">{ref ? "Your personal link gives them ₹100 off their first order." : "Tag us on Instagram when it arrives and we may feature your fit."}</p>
-          <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(ref ? `Get ₹${ref.friend_perk} off your first HuHuHu order (above ₹${ref.friend_min}). Use my link: ${window.location.origin}/?ref=${ref.code}` : `Just ordered from HuHuHu. Check it out: ${window.location.origin}`)}`} className="btn-ghost mt-3 inline-flex h-10 items-center px-4 text-[11px]">Share on WhatsApp</a>
+          <a onClick={() => push("share", { method: "whatsapp", content_type: "referral", item_id: ref?.code })} target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(ref ? `Get ₹${ref.friend_perk} off your first HuHuHu order (above ₹${ref.friend_min}). Use my link: ${window.location.origin}/?ref=${ref.code}` : `Just ordered from HuHuHu. Check it out: ${window.location.origin}`)}`} className="btn-ghost mt-3 inline-flex h-10 items-center px-4 text-[11px]">Share on WhatsApp</a>
         </div>
         <div className="flex gap-3 mt-10">
           <Link to="/shop?tag=trending" data-testid="continue-shopping-btn" className="btn-red h-12 px-6 inline-flex items-center text-xs">Keep shopping</Link>

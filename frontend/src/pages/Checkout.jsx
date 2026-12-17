@@ -11,6 +11,7 @@ import Totals from "@/components/cart/Totals";
 import ComboNudge from "@/components/cart/ComboNudge";
 import GiftWrap from "@/components/cart/GiftWrap";
 import { track } from "@/lib/analytics";
+import { ecom, cartItems } from "@/lib/dl";
 import { emailRef } from "@/lib/analytics";
 import Seo from "@/components/common/Seo";
 import { Req, ReqNote } from "@/components/common/Field";
@@ -89,7 +90,9 @@ function CheckoutForm() {
   }, [addr.pincode]);
   const ready = config.razorpay_enabled;
   const sent = useRef(false);
-  useEffect(() => { if (!sent.current && quote.total > 0) { sent.current = true; track("begin_checkout", { value: quote.total }); } }, [quote.total]);
+  useEffect(() => { if (!sent.current && quote.total > 0) { sent.current = true; track("begin_checkout", { value: quote.total }); ecom("begin_checkout", cartItems(cart), { value: quote.total, ...(couponCode ? { coupon: couponCode } : {}) }); } }, [quote.total]); // eslint-disable-line
+  const shipSent = useRef(false);
+  useEffect(() => { if (pin?.city && !shipSent.current) { shipSent.current = true; ecom("add_shipping_info", cartItems(cart), { value: quote.total, shipping_tier: "Standard" }); } }, [pin]); // eslint-disable-line
   useEffect(() => {
     if (!/^[6-9]\d{9}$/.test(addr.phone)) return;
     const t = setTimeout(() => syncContact({ phone: addr.phone, email: addr.email, name: addr.name }), 800);
@@ -118,6 +121,7 @@ function CheckoutForm() {
         },
         modal: { ondismiss: () => { setBusy(false); toast("Payment cancelled. Your bag is still here."); } },
       });
+      ecom("add_payment_info", cartItems(cart), { value: res.order.total, payment_type: "Razorpay" });
       rzp.open();
     } catch (er) { toast.error(er.response ? errMsg(er) : er.message); setBusy(false); }
   };

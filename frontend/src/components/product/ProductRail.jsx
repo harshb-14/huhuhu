@@ -1,9 +1,12 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { ecom, itemOf } from "@/lib/dl";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import { CardSk } from "@/components/common/Skeleton";
 
 export default function ProductRail({ eyebrow, title, items, link, testid }) {
+  useEffect(() => { if (items.length) ecom("view_item_list", items.slice(0, 10).map((p, k) => itemOf(p, { list: title, index: k + 1 }))); }, [items.length, title]); // eslint-disable-line
   return (
     <section data-testid={testid} className="max-w-[1440px] mx-auto px-4 md:px-8 py-14">
       <div className="flex items-end justify-between mb-8 gap-4">

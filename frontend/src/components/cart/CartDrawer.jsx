@@ -11,6 +11,7 @@ import Totals from "./Totals";
 import { festOf } from "@/lib/fest";
 import ComboNudge from "./ComboNudge";
 import LookNudge from "./LookNudge";
+import { push } from "@/lib/dl";
 import NudgePicks from "./NudgePicks";
 
 function ShipMeter() {
@@ -91,6 +92,7 @@ function CouponBox() {
         if (data.valid) { setRef({ code: data.code, from: data.from }); setCouponCode("FRIEND100"); setV("FRIEND100"); toast.success(`${data.from} sent you ₹${data.perk} off your first order`); return; }
       } catch { /* not an invite code: try it as a normal coupon */ }
     }
+    push("apply_coupon", { coupon: code });
     setCouponCode(code);
   };
   const remove = () => { setV(""); setRejected(""); setCouponCode(""); };

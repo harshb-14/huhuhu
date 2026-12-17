@@ -3,6 +3,7 @@ import { Heart, Star } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { badgeText, cdn, colorStock, inr, off, stockOf, totalStock } from "@/lib/format";
 import { useState } from "react";
+import { ecom, itemOf } from "@/lib/dl";
 import { saleOf } from "@/lib/fest";
 
 export default function ProductCard({ p, eager = false }) {
@@ -16,7 +17,7 @@ export default function ProductCard({ p, eager = false }) {
   const img = p.colors?.find((c) => c.name === color)?.image || p.images[0];
   return (
     <article data-testid={`product-card-${p.slug}`} className="group relative">
-      <Link to={`/product/${p.slug}`} className="block relative aspect-[4/5] overflow-hidden bg-zinc-100">
+      <Link to={`/product/${p.slug}`} onClick={() => ecom("select_item", [itemOf(p)])} className="block relative aspect-[4/5] overflow-hidden bg-zinc-100">
         <img src={cdn(img, 500)} alt={p.name} loading={eager ? "eager" : "lazy"} decoding="async" width="500" height="625" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
         {(p.boys?.[0] || p.images[1]) && <img src={cdn(p.boys?.[0] || p.images[1], 500)} draggable="false" alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500" />}
         {badgeText(p) && <span className="absolute top-3 left-3 max-w-[calc(100%-4.5rem)] truncate chip bg-[var(--brand)] text-white px-2 py-1">{badgeText(p)}</span>}

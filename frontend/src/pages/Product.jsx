@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { badgeText, cdn, colorStock, inr, off, stockOf } from "@/lib/format";
 import { usePresence, useProof } from "@/lib/proof";
 import { track } from "@/lib/analytics";
+import { ecom, itemOf } from "@/lib/dl";
 import ProductRail from "@/components/product/ProductRail";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import SizeGuide from "@/components/product/SizeGuide";
@@ -84,7 +85,7 @@ export default function Product() {
   const cols = useCachedGet("/collections", null, []);
   const [data, setData] = useState(null);
   const [img, setImg] = useState(0);
-  useEffect(() => { if (data) track("view_item", { product_id: data.product.id, value: data.product.price, item_name: data.product.name }); }, [data?.product.id]); // eslint-disable-line
+  useEffect(() => { if (!data) return; track("view_item", { product_id: data.product.id, value: data.product.price, item_name: data.product.name }); ecom("view_item", [itemOf(data.product)]); }, [data?.product.id]); // eslint-disable-line
   const [color, setColor] = useState(null);
   const [size, setSize] = useState(null);
   const [wait, setWait] = useState(null);

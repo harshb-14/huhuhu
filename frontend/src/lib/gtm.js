@@ -4,9 +4,12 @@
 // - never on the admin area, where staff see customer data
 // - skipped when the browser sends Do Not Track / Global Privacy Control
 // Which tags actually run is controlled inside the GTM container, so keep access to it limited to people you trust.
-const GTM_ID = process.env.REACT_APP_GTM_ID || "GTM-TL9F4QBQ";
+const DEFAULT_ID = process.env.REACT_APP_GTM_ID || "GTM-TL9F4QBQ";
+// Admin → Settings can override the container; the last config is cached in localStorage so repeat visits honour it at once.
+const containerId = () => { try { return JSON.parse(localStorage.getItem("hu_config_v1") || "{}").gtm_id || DEFAULT_ID; } catch { return DEFAULT_ID; } };
 
 export function loadGtm() {
+  const GTM_ID = containerId();
   if (!/^GTM-[A-Z0-9]+$/.test(GTM_ID) || window.__gtmLoaded) return;
   if (location.pathname.startsWith("/admin")) return;
   if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;

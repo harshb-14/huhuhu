@@ -7,6 +7,7 @@ import ProductCard from "@/components/product/ProductCard";
 import ErrorScreen from "@/components/common/ErrorScreen";
 import Seo from "@/components/common/Seo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ecom, itemOf } from "@/lib/dl";
 import { CardSk } from "@/components/common/Skeleton";
 
 const TAGS = { launch: "First drop", trending: "Trending now", meme: "Viral meme drops", couple: "Couple sets", new: "New arrivals" };
@@ -56,6 +57,7 @@ export default function Shop() {
     setItems(null); setFailed(false);
     pub.get("/products", { params: Object.fromEntries(Object.entries(f).filter(([, v]) => v)) }).then((r) => setItems(r.data)).catch(() => { setItems([]); setFailed(true); });
   }, [key]); // eslint-disable-line
+  useEffect(() => { if (items?.length) ecom("view_item_list", items.slice(0, 20).map((p, k) => itemOf(p, { list: col?.title || (f.q ? "Search results" : "Shop"), index: k + 1 }))); }, [items]); // eslint-disable-line
   useEffect(() => { setCol(null); setGone(false); if (slug) pub.get(`/collections/${slug}`).then((r) => { if (r.data.slug !== slug) return nav(`/collections/${r.data.slug}${window.location.search}`, { replace: true }); setCol(r.data); }).catch((e) => e.response?.status === 404 && setGone(true)); }, [slug, nav]);
   const set = (k, v) => { const n = new URLSearchParams(sp); v && n.get(k) !== String(v) ? n.set(k, v) : n.delete(k); setSp(n); };
   const title = col?.title || (f.q ? `"${f.q}"` : TAGS[f.tag] || CATS[f.category] || "Shop all");

@@ -18,20 +18,9 @@ function source() {
 
 const device = () => (window.innerWidth < 768 ? "mobile" : window.innerWidth < 1100 ? "tablet" : "desktop");
 
-// One call feeds both Admin → Analytics (first-party) and Google Tag Manager's dataLayer.
+// First-party funnel events for Admin → Analytics. Google Tag Manager gets its own GA4-shaped events from lib/dl.js.
 export function track(type, data = {}) {
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event: type, ...data });
   pub.post("/events", { session: sessionId(), type, path: window.location.pathname, product_id: data.product_id || null, value: Math.round(data.value || 0), source: source(), device: device() }).catch(() => {});
-}
-
-export function loadGtm(id) {
-  if (!id || document.getElementById("gtm-js")) return;
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-  const s = document.createElement("script");
-  s.id = "gtm-js"; s.async = true; s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
-  document.head.appendChild(s);
 }
 
 // Email attribution: links in our emails carry ?em=<id>; we note the click and credit an order placed within 7 days.

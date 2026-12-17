@@ -1,3 +1,4 @@
+import { push } from "@/lib/dl";
 import { useCallback } from "react";
 import { pub } from "@/lib/api";
 import { useStore } from "@/lib/store";
@@ -9,6 +10,7 @@ export function useJoinList(source) {
     const r = await pub.post("/subscribe", { email: email.trim(), source });
     const code = r.data.code || "WELCOME100";
     claimCode(code);
+    push("generate_lead", { lead_source: source, method: "email_signup" });
     return code;
   }, [claimCode, source]);
 }
