@@ -207,7 +207,7 @@ function shape(all, cols) {
 }
 
 export default function Home() {
-  const { config } = useStore();
+  const { config, configReady } = useStore();
   const { hash } = useLocation();
   useEffect(() => {  // deep links like /#full-fits once lazy sections have rendered
     if (!hash) return;
@@ -225,7 +225,7 @@ export default function Home() {
     <div data-testid="home-page">
       <Seo description="HuHuHu: Beyond Trends. Every Outfit Tells a Story. Oversized printed t-shirts, heavyweight hoodies & baggy sweatpants with desi meme graphics for Gen Z India. Secure UPI checkout, free shipping above ₹999." jsonLd={faqLd(config.content.faqs)} />
       {mobile ? (data.all.length ? <SaleCarousel data={data} fits={fits} /> : <SaleSkeleton />) : <Hero star={data.trending[0]} />}
-      <CampaignBanner />
+      {configReady ? <CampaignBanner /> : <div aria-hidden="true" className="min-h-[234px] md:min-h-[120px]" />}  {/* holds the banner's place on a first visit so the page below it doesn't jump */}
       <RecentlyViewed testid="home-recent-rail" />
       <ProductRail testid="trending-rail" eyebrow="What India is buying" title="Trending right now" items={data.trending} link="/shop?tag=trending" />
       <FullFits />

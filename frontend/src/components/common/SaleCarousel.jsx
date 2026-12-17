@@ -65,7 +65,7 @@ function Slide({ s, eager, near, active }) {
   return (
     <div data-testid={`sale-slide-${s.id}`} className="relative shrink-0 w-[calc(100%-36px)] snap-center aspect-[4/5] overflow-hidden bg-zinc-900">
       {s.images.map((src, n) => (
-        <img key={src} src={cdn(src, 700)} alt={n === main ? s.title : ""} loading={(eager || near) && n === 0 ? "eager" : "lazy"} fetchPriority={eager && n === 0 ? "high" : "auto"} decoding="async"
+        <img key={src} src={cdn(src, 600)} alt={n === main ? s.title : ""} loading={(eager || near) && n === 0 ? "eager" : "lazy"} fetchPriority={eager && n === 0 ? "high" : "auto"} decoding="async"
           data-instant={eager && n === 0 ? "" : undefined}
           className={`absolute inset-0 h-full w-full object-cover object-top transition-[opacity,transform] duration-700 ${n === main ? "opacity-100 scale-100" : "opacity-0 scale-105"} ${active && n === main ? "ken-burns" : ""}`} />
       ))}
@@ -101,7 +101,7 @@ function Slide({ s, eager, near, active }) {
 export const SaleSkeleton = () => (
   <div data-testid="sale-carousel-skeleton" aria-busy="true" className="fest-surface pt-3 pb-5">
     <div className="h-[3px] mx-4 mb-3 bg-white/15" />
-    <div className="relative ml-[18px] w-[calc(100%-36px)] aspect-[4/5] shimmer">
+    <div className="relative ml-[18px] w-[calc(100%-72px)] aspect-[4/5] shimmer">
       <div className="absolute left-5 right-5 bottom-6 space-y-3"><div className="h-4 w-24 bg-white/15" /><div className="h-9 w-4/5 bg-white/15" /><div className="h-4 w-1/2 bg-white/10" /><div className="h-11 w-36 bg-white/20 mt-4" /></div>
     </div>
   </div>

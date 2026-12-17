@@ -15,13 +15,13 @@ export default function LookFrame({ top, bottom, photo, topLook, bottomLook, act
   const piece = on === "top" ? top : on === "bottom" ? bottom : null;
   return (
     <div data-testid={testid} className="relative aspect-[2/3] bg-[#efefed] overflow-hidden select-none" onClick={() => (on || !onOpen ? pick(null) : onOpen())}>
-      {photo ? <img src={cdn(photo, 700)} alt={`${top?.name} with ${bottom?.name}`} loading={load} decoding="async" className="absolute inset-0 h-full w-full object-cover animate-[fadeIn_.35s_ease]" /> : (
+      {photo ? <img src={cdn(photo, 560)} alt={`${top?.name} with ${bottom?.name}`} loading={load} decoding="async" className="absolute inset-0 h-full w-full object-cover animate-[fadeIn_.35s_ease]" /> : (
         <>
           {bottom && (bottomLook
-            ? <img key={`b${bottom.id}`} src={cdn(bottomLook, 700)} alt={bottom.name} loading={load} decoding="async" style={topLook ? undefined : { clipPath: "inset(58% 0 0 0)" }} className="absolute inset-0 h-full w-full object-cover animate-[fadeIn_.35s_ease]" />
+            ? <img key={`b${bottom.id}`} src={cdn(bottomLook, 560)} alt={bottom.name} loading={load} decoding="async" style={topLook ? undefined : { clipPath: "inset(58% 0 0 0)" }} className="absolute inset-0 h-full w-full object-cover animate-[fadeIn_.35s_ease]" />
             : <img key={`b${bottom.id}`} src={cdn(bottom.images[0], 600)} alt={bottom.name} loading={load} decoding="async" className="absolute inset-x-0 bottom-0 h-[50%] w-full object-contain animate-[fadeIn_.35s_ease]" />)}
           {top && (topLook
-            ? <img key={`t${top.id}`} src={cdn(topLook, 700)} alt={top.name} loading={load} decoding="async" style={fade} className="absolute inset-0 h-full w-full object-cover animate-[fadeIn_.35s_ease]" />
+            ? <img key={`t${top.id}`} src={cdn(topLook, 560)} alt={top.name} loading={load} decoding="async" style={fade} className="absolute inset-0 h-full w-full object-cover animate-[fadeIn_.35s_ease]" />
             : <img key={`t${top.id}`} src={cdn(top.images[0], 600)} alt={top.name} loading={load} decoding="async" className="absolute inset-x-0 top-0 h-[58%] w-full object-cover object-top animate-[fadeIn_.35s_ease]" />)}
         </>
       )}

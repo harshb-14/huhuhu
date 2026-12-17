@@ -70,6 +70,7 @@ export function StoreProvider({ children }) {
   const [config, setConfig] = useState(() => {
     try { return { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}") }; } catch { return DEFAULT_CONFIG; }
   });
+  const [configReady, setConfigReady] = useState(() => Boolean(localStorage.getItem(CONFIG_KEY)));  // false only on a first-ever visit
   const [me, setMe] = useState(null);
   useRepricedCart(setCart);
   const [giftWrap, setGiftWrap] = usePersisted("hu_giftwrap", false);
@@ -83,7 +84,7 @@ export function StoreProvider({ children }) {
     return s && p.sizes?.includes(s) && stockOf(p, p.colors?.[0]?.name, s) > 0 ? s : undefined;
   }, [sizeMem]);
 
-  useEffect(() => { pub.get("/config").then((r) => { setConfig(r.data); try { localStorage.setItem(CONFIG_KEY, JSON.stringify(r.data)); } catch { /* storage full or blocked */ } }).catch(() => {}); }, []);
+  useEffect(() => { pub.get("/config").then((r) => { setConfig(r.data); setConfigReady(true); try { localStorage.setItem(CONFIG_KEY, JSON.stringify(r.data)); } catch { /* storage full or blocked */ } }).catch(() => {}); }, []);
   useEffect(() => {
     const s = document.documentElement.style;
     s.setProperty("--brand", config.theme.brand);
@@ -145,9 +146,9 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => ({
     cart, wish, recent, cartOpen, setCartOpen, addToCart, sizeFor, updateQty, clearCart, toggleWish, inWish, trackView, syncContact,
-    count, subtotal, couponCode, setCouponCode, claimCode, ref, setRef, quote, config, me, giftWrap, setGiftWrap, giftNote, setGiftNote, giftCard, setGiftCard,
+    count, subtotal, couponCode, setCouponCode, claimCode, ref, setRef, quote, config, configReady, me, giftWrap, setGiftWrap, giftNote, setGiftNote, giftCard, setGiftCard,
     setContent: (content) => setConfig((c) => ({ ...c, content })),
-  }), [cart, wish, recent, cartOpen, addToCart, sizeFor, updateQty, clearCart, toggleWish, inWish, trackView, syncContact, count, subtotal, couponCode, setCouponCode, claimCode, ref, setRef, quote, config, me, giftWrap, setGiftWrap, giftNote, setGiftNote, giftCard, setGiftCard]);
+  }), [cart, wish, recent, cartOpen, addToCart, sizeFor, updateQty, clearCart, toggleWish, inWish, trackView, syncContact, count, subtotal, couponCode, setCouponCode, claimCode, ref, setRef, quote, config, configReady, me, giftWrap, setGiftWrap, giftNote, setGiftNote, giftCard, setGiftCard]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
