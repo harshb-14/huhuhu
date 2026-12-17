@@ -26,7 +26,8 @@ export default function BoughtTogether({ product }) {
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold line-clamp-1">{mate.name}</p>
           <p className="font-mono text-sm">{inr(mate.price)}</p>
-          <button data-testid="bought-together-add" onClick={() => addToCart(mate, v[0], v[1])} className="chip text-[var(--brand)] hover:underline py-2">+ Add ({v[0]} / {v[1]})</button>
+          <p className="text-xs text-zinc-500 mt-0.5">{v[0]} / {v[1]}</p>
+          <button data-testid="bought-together-add" onClick={() => addToCart(mate, v[0], v[1])} className="chip text-left text-[var(--brand)] hover:underline py-2">+ Add to bag</button>
         </div>
       </div>
     </div>

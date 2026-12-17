@@ -151,7 +151,7 @@ function CheckoutForm() {
       </div>
       <div><GiftWrap /></div>
       <label data-testid="checkout-marketing-optin" className="flex items-start gap-3 text-sm text-zinc-700 cursor-pointer">
-        <input data-testid="checkout-marketing-checkbox" type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--brand)]" />
+        <input data-testid="checkout-marketing-checkbox" type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-0.5" />
         <span>Send me drops and offers by email. <span className="text-zinc-500">Order updates come either way. Unsubscribe any time.</span></span>
       </label>
       <div>
