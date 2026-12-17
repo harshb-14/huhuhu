@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, Link } from "react-router-dom";
 import { Show, useUser } from "@clerk/react";
-import { Lock, Smartphone, ShieldCheck } from "lucide-react";
+import { Lock, Smartphone, ShieldCheck, RotateCcw, LifeBuoy, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { useAuthedApi, errMsg, pub } from "@/lib/api";
@@ -167,7 +167,19 @@ function CheckoutForm() {
       <button data-testid="place-order-btn" disabled={busy || !ready} className="btn-red w-full h-16 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
         <Lock size={16} />{busy ? "Opening secure payment..." : `Pay securely · ${inr(quote.total)}`}
       </button>
-      <div className="grid grid-cols-3 gap-2 text-center">{["256-bit SSL secured", "Razorpay protected", "Tension-free exchange"].map((t) => <p key={t} className="chip text-zinc-600 border border-zinc-200 py-3">{t}</p>)}</div>
+      <p className="text-center text-xs text-zinc-500 -mt-6">You'll confirm in your UPI app or bank. We never see your PIN, card number or OTP.</p>
+      <ul data-testid="pay-assurance" className="grid sm:grid-cols-3 gap-3">
+        {[[EyeOff, "Your payment details stay private", "Payment happens in Razorpay's secure window. HuHuHu never sees or stores your card or UPI details.", null],
+          [RotateCcw, "Wrong size? We'll sort it", "Exchange and refund rules are written in plain words.", ["/policies/returns", "Read the exchange policy"]],
+          [LifeBuoy, "Real people if anything goes wrong", "Raise a ticket and a human replies. Charged but no order email? Tell us and we fix it.", ["/support", "Get help"]]].map(([I, t, d, link]) => (
+          <li key={t} className="border border-zinc-200 p-4 bg-zinc-50">
+            <I size={20} className="text-green-700" aria-hidden="true" />
+            <p className="font-bold text-sm mt-2 leading-tight">{t}</p>
+            <p className="text-xs text-zinc-600 mt-1 leading-relaxed">{d}</p>
+            {link && <Link to={link[0]} target="_blank" className="text-xs font-semibold underline mt-2 inline-block hover:text-[var(--brand)]">{link[1]}</Link>}
+          </li>
+        ))}
+      </ul>
     </form>
   );
 }
