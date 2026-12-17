@@ -5,6 +5,7 @@ import { useAuthedApi, errMsg } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { H } from "./Overview";
 import ImageInput from "./ImageInput";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const inp = "w-full bg-white border border-zinc-200 h-10 px-3 text-sm outline-none focus:border-zinc-500";
 const area = "w-full bg-white border border-zinc-200 p-3 text-sm outline-none focus:border-zinc-500 min-h-[84px]";
@@ -124,7 +125,7 @@ function PolicyForm() {
 
 export default function ContentAdmin() {
   const { config } = useStore();
-  if (!config.content.site.nav.length) return <div className="h-40 bg-zinc-100 animate-pulse" />;
+  if (!config.content.site.nav.length) return <PanelSk rows={4} />;
   return (
     <div data-testid="admin-content" className="flex flex-col gap-6 max-w-3xl">
       <H sub="Everything customers read: menu, socials, footer, FAQs and policies. Changes go live as soon as you save.">Site content</H>

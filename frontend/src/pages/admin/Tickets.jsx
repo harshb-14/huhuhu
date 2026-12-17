@@ -4,6 +4,7 @@ import { useAuthedApi, useAuthedImage, errMsg } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { isAdmin } from "@/lib/roles";
 import { H } from "./Overview";
+import { Sk } from "@/components/common/Skeleton";
 
 const TABS = [["active", "Open"], ["resolved", "Resolved"], ["all", "All"]];
 const CAT = { order: "Order", delivery: "Delivery", exchange: "Exchange", refund: "Refund", payment: "Payment", product: "Quality", account: "Account", other: "Other" };
@@ -13,7 +14,7 @@ function Photo({ f }) {
   const src = useAuthedImage(`/admin/tickets/files/${f.id}`);
   if (src === false) return <span className="inline-grid h-24 w-24 border border-zinc-200 place-items-center text-[10px] text-zinc-500">Couldn't load</span>;
   return src ? <a href={src} target="_blank" rel="noreferrer" data-testid={`ticket-attachment-${f.id}`}><img src={src} alt={f.name} className="h-24 w-24 object-cover border border-zinc-200 hover:border-black" /></a>
-    : <span className="block h-24 w-24 bg-zinc-100 animate-pulse" />;
+    : <Sk className="h-24 w-24" />;
 }
 
 // Saved answers: fills {name} and {order} so a reply is one tap plus a quick read.

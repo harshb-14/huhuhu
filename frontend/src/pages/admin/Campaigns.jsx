@@ -6,6 +6,7 @@ import { inr } from "@/lib/format";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { H } from "./Overview";
 import ImageInput from "./ImageInput";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const local = (iso) => (iso || "").slice(0, 16);
 const fmt = (iso) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -49,7 +50,7 @@ function Insights({ slug }) {
   const api = useAuthedApi();
   const [d, setD] = useState(null);
   useEffect(() => { api("get", `/admin/campaigns/${slug}/insights`).then(setD).catch((e) => toast.error(errMsg(e))); }, [api, slug]);
-  if (!d) return <p className="text-sm text-zinc-500">Loading...</p>;
+  if (!d) return <PanelSk rows={4} />;
   return (
     <div data-testid="campaign-insights" className="space-y-5 text-sm">
       <div className="grid grid-cols-3 gap-3">{[["Early access", d.signups], ["Stock claimed", `${d.meter.pct}%`], ["Pieces left", d.meter.left]].map(([l, v]) => <div key={l} className="border border-zinc-200 p-3"><p className="chip text-zinc-500">{l}</p><p className="font-display text-3xl">{v}</p></div>)}</div>

@@ -11,6 +11,7 @@ import Seo from "@/components/common/Seo";
 import { fitPiecePrice } from "@/lib/fest";
 import LookFrame, { PieceThumbs } from "@/components/product/LookFrame";
 import SizeRow from "@/components/product/SizeRow";
+import { Busy, Sk } from "@/components/common/Skeleton";
 
 const inStock = (p) => colorStock(p, p.colors[0]?.name) > 0;
 
@@ -87,7 +88,7 @@ export default function FitBuilder() {
       <p className="chip text-[var(--brand)]">Fit builder</p>
       <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl uppercase leading-none mt-2">Build your fit</h1>
       <p className="text-zinc-600 mt-3 max-w-lg text-sm sm:text-base">Any top. Any sweatpants. {pct > 0 ? `${pct}% off when you take both.` : "Styled head to toe."}</p>
-      {all === null || fits === null ? <div className="grid md:grid-cols-2 gap-8 mt-8"><div className="aspect-[2/3] max-h-[70vh] bg-zinc-100 animate-pulse" /><div className="h-80 bg-zinc-100 animate-pulse" /></div> : (
+      {all === null || fits === null ? <Busy className="grid md:grid-cols-2 gap-8 mt-8"><Sk className="aspect-[2/3] max-h-[70vh]" /><Sk className="h-80" /></Busy> : (
         <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-8 md:gap-12 mt-8 items-start">
           <div className="md:sticky md:top-24">
             <div className="grid grid-cols-[minmax(0,1fr)_76px] md:grid-cols-[minmax(0,1fr)_96px] gap-3">

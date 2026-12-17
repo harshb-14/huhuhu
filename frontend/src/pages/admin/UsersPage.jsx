@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { UserPlus, X } from "lucide-react";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { H } from "./Overview";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const ROLE_HELP = { owner: "Everything, including adding or removing admins", admin: "Everything except managing admins and owners", staff: "Orders and stock only", member: "Customer" };
 const inp = "bg-white border border-zinc-200 h-10 px-3 text-sm outline-none focus:border-zinc-500";
@@ -47,7 +48,7 @@ export default function UsersPage() {
   };
   const cancel = async (email) => { try { await api("delete", `/invites/${encodeURIComponent(email)}`); load(); } catch (e) { toast.error(errMsg(e)); } };
   if (data === false) return <p className="text-red-600">Couldn't load people.</p>;
-  if (!data) return <div className="h-40 bg-zinc-100 animate-pulse" />;
+  if (!data) return <PanelSk rows={4} />;
   return (
     <div data-testid="admin-users">
       <H sub="Owner: everything. Admin: everything except other admins. Staff: orders and stock.">Team & customers</H>

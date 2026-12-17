@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useAuthedApi } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import Seo from "@/components/common/Seo";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const msg = (e) => e?.response?.data?.detail || "Something went wrong. Try again.";
 
@@ -21,7 +22,7 @@ function Verify() {
   const run = async (fn) => { setBusy(true); try { await fn(); } catch (e) { toast.error(msg(e)); } finally { setBusy(false); } };
   const start = (e) => { e.preventDefault(); run(async () => { await api("post", "/student/start", { email }); setStep("code"); toast.success("Code sent. Check your college inbox."); }); };
   const verify = (e) => { e.preventDefault(); run(async () => { const r = await api("post", "/student/verify", { code }); setMe({ verified: true, email, expires_at: r.expires_at }); setCouponCode(r.code); toast.success("You're verified. ₹100 off is in your bag."); }); };
-  if (!me) return <div className="h-32 bg-zinc-100 animate-pulse mt-8" />;
+  if (!me) return <PanelSk rows={2} className="mt-8" />;
   if (me.verified) return (
     <div data-testid="student-ok" className="mt-8 border-2 border-green-600 p-6">
       <p className="font-semibold flex items-center gap-2"><GraduationCap size={18} />You're a verified student{me.email ? ` (${me.email})` : ""}.</p>

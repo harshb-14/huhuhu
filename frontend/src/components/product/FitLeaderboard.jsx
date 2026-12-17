@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
 import { pub } from "@/lib/api";
 import { cdn } from "@/lib/format";
+import { Busy, Sk } from "@/components/common/Skeleton";
 
 // Top 5 most-shared Fit Builder combos this month (real share counts). Tapping one loads it into the builder.
 export default function FitLeaderboard({ onPick }) {
   const [rows, setRows] = useState(null);
   useEffect(() => { pub.get("/fits/top").then((r) => setRows(r.data)).catch(() => setRows([])); }, []);
-  if (rows === null) return <div data-testid="fit-leaderboard-skeleton" className="mt-14 h-40 bg-zinc-100 animate-pulse" />;
+  if (rows === null) return <Busy testid="fit-leaderboard-skeleton" className="mt-14"><Sk className="h-40" /></Busy>;
   const month = new Date().toLocaleString("en-IN", { month: "long" });
   return (
     <section data-testid="fit-leaderboard" className="mt-14">

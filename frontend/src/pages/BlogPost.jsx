@@ -7,6 +7,7 @@ import Seo from "@/components/common/Seo";
 import { PostCard } from "./Blog";
 import ShopTheLook, { lookLd } from "@/components/blog/ShopTheLook";
 import ErrorScreen from "@/components/common/ErrorScreen";
+import { ArticleSk } from "@/components/common/Skeleton";
 
 const fmt = (iso) => iso && new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 // Only same-site links stay in the tab; markdown images and raw HTML are not rendered.
@@ -16,7 +17,7 @@ export default function BlogPost() {
   const { slug } = useParams();
   const [p, setP] = useState(null);
   useEffect(() => { setP(null); pub.get(`/blog/${slug}`).then((r) => setP(r.data)).catch(() => setP(false)); window.scrollTo(0, 0); }, [slug]);
-  if (p === null) return <div className="max-w-3xl mx-auto px-4 py-16"><div className="h-10 w-2/3 bg-zinc-100 animate-pulse" /><div className="aspect-video bg-zinc-100 mt-8 animate-pulse" /></div>;
+  if (p === null) return <ArticleSk />;
   if (p === false) return <div data-testid="post-not-found"><ErrorScreen kind="post" /></div>;
   const ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt, image: p.cover || undefined, datePublished: p.published_at, dateModified: p.updated_at, author: { "@type": "Organization", name: p.author }, publisher: { "@type": "Organization", name: "HuHuHu" } };
   return (

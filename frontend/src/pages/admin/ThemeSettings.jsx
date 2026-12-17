@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { H } from "./Overview";
 import ImageInput from "./ImageInput";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const L = ({ label, children, className = "" }) => <label className={`block ${className}`}><span className="chip text-zinc-500 block mb-1.5">{label}</span>{children}</label>;
 
@@ -11,7 +12,7 @@ export default function ThemeSettings() {
   const [s, setS] = useState(null);
   const [themes, setThemes] = useState({});
   useEffect(() => { api("get", "/admin/settings").then((r) => { setS(r.settings); setThemes(r.themes); }); }, [api]);
-  if (!s) return <div className="h-40 bg-zinc-100 animate-pulse" />;
+  if (!s) return <PanelSk rows={4} />;
   const set = (k, v) => setS((x) => ({ ...x, [k]: v }));
   const save = async (e) => {
     e.preventDefault();

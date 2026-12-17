@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { pub, useAuthedApi, errMsg } from "@/lib/api";
 import { inr } from "@/lib/format";
 import { H } from "./Overview";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const BLANK = { id: "", title: "", category: "tees", collection: "", perk: "", qty: 2, price: 1599, active: true };
 let colsReq;
@@ -35,7 +36,7 @@ export default function Combos() {
   const api = useAuthedApi();
   const [list, setList] = useState(null);
   useEffect(() => { api("get", "/admin/combos").then(setList).catch((e) => toast.error(errMsg(e))); }, [api]);
-  if (!list) return <p className="text-zinc-500">Loading...</p>;
+  if (!list) return <PanelSk rows={4} />;
   const set = (i, v) => setList(list.map((c, j) => (j === i ? v : c)));
   const save = async () => {
     try { setList(await api("put", "/admin/combos", list)); toast.success("Combo offers live"); }

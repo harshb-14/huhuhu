@@ -9,6 +9,7 @@ import { useStore } from "@/lib/store";
 import { inr, stockOf } from "@/lib/format";
 import OrderTracker from "@/components/common/OrderTracker";
 import Seo from "@/components/common/Seo";
+import { ListSk } from "@/components/common/Skeleton";
 
 function Orders() {
   const api = useAuthedApi();
@@ -38,7 +39,7 @@ function Orders() {
         <Link to="/student" className="chip border border-zinc-300 px-3 py-2 hover:border-zinc-900">Student discount</Link>
       </div>
       <div className="mt-10 space-y-5">
-        {orders === null && <div className="h-40 bg-zinc-100 animate-pulse" />}
+        {orders === null && <ListSk n={3} />}
         {orders?.length === 0 && <div className="py-16 text-center border border-zinc-200"><p className="font-marker text-2xl text-zinc-600">no orders yet. suspicious.</p><Link to="/shop?tag=trending" className="btn-red inline-flex h-12 px-6 items-center mt-6 text-xs">Start shopping</Link></div>}
         {orders?.map((o) => (
           <Link key={o.id} to={`/order/${o.id}`} data-testid={`order-row-${o.order_number}`} className="block border border-zinc-200 p-6 hover:border-zinc-400 transition-colors">

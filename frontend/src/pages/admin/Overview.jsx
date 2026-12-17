@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { inr } from "@/lib/format";
 import { useInsights } from "./Analytics";
 import Nudges from "./insights/Nudges";
+import { PanelSk } from "@/components/common/Skeleton";
 
 export const H = ({ children, sub }) => (
   <div className="mb-8"><h1 className="font-display text-4xl uppercase">{children}</h1>{sub && <p className="text-zinc-500 text-sm mt-1">{sub}</p>}</div>
@@ -13,7 +14,7 @@ export default function Overview() {
   const api = useAuthedApi();
   const [s, setS] = useState(null);
   useEffect(() => { api("get", "/admin/stats").then(setS); }, [api]);
-  if (!s) return <div className="h-40 bg-zinc-100 animate-pulse" />;
+  if (!s) return <PanelSk rows={4} />;
   return <OverviewBody s={s} />;
 }
 

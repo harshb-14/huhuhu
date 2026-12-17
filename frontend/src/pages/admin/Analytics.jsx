@@ -8,6 +8,7 @@ import Nudges from "./insights/Nudges";
 import Restock from "./insights/Restock";
 import ProductTable from "./insights/ProductTable";
 import { RevenueBars, HourHeat, BarList } from "./insights/Charts";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const LABEL = { page_view: "Visited", view_item: "Viewed a product", add_to_cart: "Added to bag", begin_checkout: "Reached checkout", purchase: "Paid" };
 const pct = (a, b) => (b ? Math.round((a * 100) / b) : 0);
@@ -61,7 +62,7 @@ export default function Analytics() {
     <div data-testid="admin-analytics">
       <H sub="Your store's numbers in plain words, compared with the period before, plus what to do next. First-party data, also sent to Google Tag Manager if you add an ID in Theme & Store.">Analytics</H>
       <div className="flex gap-2 mb-6">{[1, 7, 30, 90].map((n) => <button key={n} data-testid={`analytics-days-${n}`} onClick={() => setDays(n)} className={`chip px-3 py-2 border transition-colors ${days === n ? "bg-black text-white border-black" : "border-zinc-300 hover:border-black"}`}>{n === 1 ? "Today" : `${n} days`}</button>)}</div>
-      {d === null && <div className="h-40 bg-zinc-100 animate-pulse" />}
+      {d === null && <PanelSk rows={4} />}
       {d === false && <p className="text-red-600">Couldn't load analytics.</p>}
       {d && (
         <div className="flex flex-col gap-6">

@@ -7,6 +7,7 @@ import ProductCard from "@/components/product/ProductCard";
 import ErrorScreen from "@/components/common/ErrorScreen";
 import Seo from "@/components/common/Seo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CardSk } from "@/components/common/Skeleton";
 
 const TAGS = { launch: "First drop", trending: "Trending now", meme: "Viral meme drops", couple: "Couple sets", new: "New arrivals" };
 const CATS = { hoodies: "Hoodies", tees: "Oversized Tees", sweatpants: "Sweatpants" };
@@ -99,7 +100,7 @@ export default function Shop() {
         </div>
       ) : items && items.length === 0 && <p className="py-20 text-center font-marker text-2xl text-zinc-500">no styles here yet. new story loading...</p>}
       <div className="stagger grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 md:gap-x-5 gap-y-10">
-        {(items || Array.from({ length: 8 })).map((p, i) => p ? <ProductCard key={p.id} p={p} eager={i < 4} /> : <div key={i} className="aspect-[4/5] bg-zinc-100 animate-pulse" />)}
+        {(items || Array.from({ length: 8 })).map((p, i) => p ? <ProductCard key={p.id} p={p} eager={i < 4} /> : <CardSk key={i} i={i} />)}
       </div>
     </div>
   );

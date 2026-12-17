@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useAuthedApi } from "@/lib/api";
 import { inr } from "@/lib/format";
 import Seo from "@/components/common/Seo";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const Step = ({ n, title, body }) => (
   <li className="flex gap-4"><span className="font-display text-3xl text-[var(--brand)] w-8 shrink-0">{n}</span><div><p className="font-semibold">{title}</p><p className="text-sm text-zinc-600 mt-0.5">{body}</p></div></li>
@@ -15,7 +16,7 @@ function Mine() {
   const api = useAuthedApi();
   const [d, setD] = useState(null);
   useEffect(() => { api("get", "/referral/me").then(setD).catch(() => toast.error("Couldn't load your invite code. Refresh and try again.")); }, [api]);
-  if (!d) return <div className="h-48 bg-zinc-100 animate-pulse mt-8" />;
+  if (!d) return <PanelSk rows={3} className="mt-8" />;
   const link = `${window.location.origin}/?ref=${d.code}`;
   const text = `Get ${inr(d.friend_perk)} off your first HuHuHu order (above ${inr(d.friend_min)}). Use my link: ${link}`;
   const copy = () => navigator.clipboard.writeText(link).then(() => toast.success("Invite link copied"), () => toast.error("Couldn't copy. Select the link and copy it."));

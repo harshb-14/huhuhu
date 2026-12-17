@@ -8,6 +8,7 @@ import { inr } from "@/lib/format";
 import { fitPiecePrice } from "@/lib/fest";
 import LookFrame, { PieceThumbs } from "./LookFrame";
 import SizeRow from "./SizeRow";
+import { Busy, Sk } from "@/components/common/Skeleton";
 
 const LABEL = { this_week: (n) => `Most shared this week · ${n} share${n === 1 ? "" : "s"}`, last_week: (n) => `Last week's most shared · ${n} share${n === 1 ? "" : "s"}`, pick: () => "Our pick until the shares roll in" };
 
@@ -22,7 +23,7 @@ export default function FitOfWeek() {
   const [on, setOn] = useState(null);
   useEffect(() => { cachedGet("/fits/week").then(setW).catch(() => setW(null)); }, []);
   if (w === null) return null;
-  if (w === undefined) return <div data-testid="fit-week-skeleton" className="max-w-[1400px] mx-auto px-4 md:px-8 py-14"><div className="h-[620px] md:h-[560px] bg-zinc-100 animate-pulse" /></div>;
+  if (w === undefined) return <Busy testid="fit-week-skeleton" className="max-w-[1400px] mx-auto px-4 md:px-8 py-14"><Sk className="h-[620px] md:h-[560px]" /></Busy>;
   const pieces = [w.top, w.bottom];
   const full = pieces.reduce((s, p) => s + p.price, 0);
   const price = pieces.reduce((s, p) => s + fitPiecePrice(p, config, w.percent), 0);

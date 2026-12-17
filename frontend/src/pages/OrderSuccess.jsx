@@ -8,6 +8,7 @@ import { inr } from "@/lib/format";
 import OrderTracker from "@/components/common/OrderTracker";
 import ErrorScreen from "@/components/common/ErrorScreen";
 import Seo from "@/components/common/Seo";
+import { OrderSk } from "@/components/common/Skeleton";
 
 function Body() {
   const { id } = useParams();
@@ -18,7 +19,7 @@ function Body() {
   useEffect(() => { api("get", "/referral/me").then(setRef).catch(() => {}); }, [api]);
   useEffect(() => { toast.dismiss(); api("get", `/orders/${id}`).then(setO).catch(() => setO(false)); }, [id, api]);
   if (o === false) return <ErrorScreen kind="order" bleed />;
-  if (!o) return <div className="h-96 bg-zinc-100 animate-pulse" />;
+  if (!o) return <OrderSk />;
   return (
     <div className="grid lg:grid-cols-12 gap-10">
       <div className="lg:col-span-7">

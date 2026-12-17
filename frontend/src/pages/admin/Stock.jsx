@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { cdn } from "@/lib/format";
 import { H } from "./Overview";
+import { PanelSk } from "@/components/common/Skeleton";
 
 function Row({ p, onSaved }) {
   const api = useAuthedApi();
@@ -37,7 +38,7 @@ export default function Stock() {
   const [q, setQ] = useState("");
   const load = useCallback(() => api("get", "/admin/products").then(setList).catch(() => setList([])), [api]);
   useEffect(() => { load(); }, [load]);
-  if (!list) return <div className="h-40 bg-zinc-100 animate-pulse" />;
+  if (!list) return <PanelSk rows={4} />;
   const shown = list.filter((p) => p.active !== false && p.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <div data-testid="admin-stock">

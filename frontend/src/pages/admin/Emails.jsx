@@ -4,6 +4,7 @@ import { Download, Send, Eye } from "lucide-react";
 import { useAuthedApi, errMsg, API } from "@/lib/api";
 import { useAuth } from "@clerk/react";
 import { H } from "./Overview";
+import { PanelSk } from "@/components/common/Skeleton";
 
 function Preview({ kind, onClose }) {
   const api = useAuthedApi();
@@ -66,7 +67,7 @@ export default function Emails() {
     Object.assign(document.createElement("a"), { href: url, download: "huhuhu-subscribers.csv" }).click();
     URL.revokeObjectURL(url);
   };
-  if (d === null) return <div className="h-40 bg-zinc-100 animate-pulse" />;
+  if (d === null) return <PanelSk rows={4} />;
   if (d === false) return <p className="text-red-600">Couldn't load emails.</p>;
   return (
     <div data-testid="admin-emails">

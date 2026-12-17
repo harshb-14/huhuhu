@@ -9,6 +9,7 @@ import Logo from "@/components/common/Logo";
 import ProductCard from "@/components/product/ProductCard";
 import Seo from "@/components/common/Seo";
 import ErrorScreen from "@/components/common/ErrorScreen";
+import { BannerSk } from "@/components/common/Skeleton";
 
 function EarlyAccess({ slug, onJoined }) {
   const [email, setEmail] = useState("");
@@ -48,7 +49,7 @@ export default function Drop() {
   const [err, setErr] = useState(false);
   useEffect(() => { pub.get(`/campaigns/${slug}`).then((r) => setD(r.data)).catch(() => setErr(true)); }, [slug]);
   if (err) return <ErrorScreen kind="drop" />;
-  if (!d) return <div className="h-[60vh] bg-zinc-100 animate-pulse" />;
+  if (!d) return <BannerSk />;
   const { campaign: c, status, products, meter } = d;
   return (
     <div data-testid="drop-page">

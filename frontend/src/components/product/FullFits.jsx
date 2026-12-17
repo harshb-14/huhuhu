@@ -10,6 +10,7 @@ import { fitPiecePrice } from "@/lib/fest";
 import LookFrame, { PieceThumbs } from "./LookFrame";
 import ShopTheModel from "./ShopTheModel";
 import SizeRow from "./SizeRow";
+import { Sk } from "@/components/common/Skeleton";
 
 // "Full Fits": shown as worn (top above bottoms). Pick a size per piece; one tap adds the whole fit and the bag applies the set price.
 function FitCard({ f }) {
@@ -86,7 +87,7 @@ export default function FullFits() {
         </div>
       </div>
       <div className="mt-8 flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar px-4 md:px-8 pb-2 scroll-px-4">
-        {fits ? fits.map((f) => <FitCard key={f.id} f={f} />) : [0, 1, 2].map((i) => <div key={i} className="shrink-0 w-[84vw] max-w-[400px] sm:w-[380px] h-[760px] bg-zinc-900 animate-pulse" />)}
+        {fits ? fits.map((f) => <FitCard key={f.id} f={f} />) : [0, 1, 2].map((i) => <Sk key={i} dark className="shrink-0 w-[84vw] max-w-[400px] sm:w-[380px] h-[760px]" />)}
       </div>
     </section>
   );

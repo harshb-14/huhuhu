@@ -21,13 +21,14 @@ import ContentAdmin from "./ContentAdmin";
 import BlogAdmin from "./BlogAdmin";
 import Stock from "./Stock";
 import Outfits from "./Outfits";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const NAV = [["", "Overview", LayoutDashboard], ["analytics", "Analytics", BarChart3], ["products", "Products", Package], ["stock", "Stock", Boxes, true], ["orders", "Orders", ShoppingCart, true], ["tickets", "Support tickets", LifeBuoy, true], ["emails", "Emails", Mail], ["content", "Site content", FileText], ["blog", "Blog", Newspaper], ["collections", "Collections", BookOpen], ["campaigns", "Festival campaigns", PartyPopper], ["theme", "Theme & Store", Palette], ["instagram", "Instagram feed", Instagram], ["coupons", "Coupons", TicketPercent], ["combos", "Combo offers", Layers], ["outfits", "Full fits", Shirt], ["users", "Team & users", Users]];
 const ADMIN_ROUTES = [["", Overview], ["products", Products], ["emails", Emails], ["content", ContentAdmin], ["blog", BlogAdmin], ["coupons", Coupons], ["combos", Combos], ["outfits", Outfits], ["analytics", Analytics], ["campaigns", Campaigns], ["instagram", InstaFeedAdmin], ["users", UsersPage], ["collections", CollectionsAdmin], ["theme", ThemeSettings]];
 
 function Shell() {
   const { me } = useStore();
-  if (!me) return <p className="p-10 text-zinc-500">Loading...</p>;
+  if (!me) return <PanelSk rows={5} className="p-10" />;
   const full = isAdmin(me);
   const nav = NAV.filter((n) => full || n[3]);
   if (!isTeam(me)) return <div className="p-16 text-center"><p className="font-display text-4xl uppercase">Team only</p><p className="text-zinc-600 mt-3">This area is for the HuHuHu team. Ask the owner to add your email.</p><Link to="/" className="btn-red inline-flex h-11 px-6 items-center mt-6 text-xs">Back to store</Link></div>;

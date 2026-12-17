@@ -6,6 +6,7 @@ import { useAuthedApi, errMsg } from "@/lib/api";
 import { H } from "./Overview";
 import LookPicker from "./LookPicker";
 import ImageInput from "./ImageInput";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const inp = "w-full bg-white border border-zinc-200 h-10 px-3 text-sm outline-none focus:border-zinc-500";
 const BLANK = { title: "", slug: "", excerpt: "", cover: "", body: "", tags: [], author: "HuHuHu Team", status: "draft", seo_title: "", seo_description: "", products: [], collection: "" };
@@ -81,7 +82,7 @@ export default function BlogAdmin() {
     <div data-testid="admin-blog">
       <H sub="Style guides and stories that bring people in from Google and AI answers.">Blog</H>
       <button data-testid="post-new-btn" onClick={() => setEdit({})} className="btn-red h-11 px-5 text-xs flex items-center gap-2 mb-6"><Plus size={14} />New post</button>
-      {!list ? <div className="h-40 bg-zinc-100 animate-pulse" /> : (
+      {!list ? <PanelSk rows={4} /> : (
         <div className="border border-zinc-200 divide-y divide-zinc-200">
           {list.map((p) => (
             <div key={p.id} data-testid={`admin-post-${p.slug}`} className="flex flex-wrap items-center gap-3 p-4">

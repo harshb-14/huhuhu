@@ -23,6 +23,7 @@ import { Link as RLink } from "react-router-dom";
 import ErrorScreen from "@/components/common/ErrorScreen";
 import { saleOf, festOf } from "@/lib/fest";
 import SaleTimer from "@/components/common/SaleTimer";
+import { ProductPageSk } from "@/components/common/Skeleton";
 
 function PincodeCheck() {
   const [pin, setPin] = useState("");
@@ -99,7 +100,7 @@ export default function Product() {
   useEffect(() => { const f = () => setSticky(window.scrollY > 700); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
 
   if (err) return <ErrorScreen kind="product" />;
-  if (!data) return <div className="max-w-[1400px] mx-auto p-8 grid md:grid-cols-2 gap-10"><div className="aspect-[4/5] bg-zinc-100 animate-pulse" /><div className="h-96 bg-zinc-100 animate-pulse" /></div>;
+  if (!data) return <ProductPageSk />;
   const { product: p, related } = data;
   const pct = off(p.price, p.mrp);
   const deal = saleOf(p, config);

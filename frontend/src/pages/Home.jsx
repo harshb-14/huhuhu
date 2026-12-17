@@ -62,7 +62,7 @@ function Hero({ star }) {
         </div>
         <div className="lg:col-span-5 relative rise" style={{ animationDelay: ".12s" }}>
           <div className="relative aspect-[4/5] overflow-hidden box">
-            {(config.hero_image || star?.images?.[0]) ? <img src={cdn(config.hero_image || star.images[0], 900)} alt="HuHuHu printed hoodie" fetchPriority="high" width="900" height="1125" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-zinc-100 animate-pulse" />}
+            {(config.hero_image || star?.images?.[0]) ? <img src={cdn(config.hero_image || star.images[0], 900)} alt="HuHuHu printed hoodie" fetchPriority="high" width="900" height="1125" className="h-full w-full object-cover" /> : <div aria-hidden="true" className="h-full w-full bg-zinc-100 shimmer" />}
             {proof?.shopping_now >= 20 && <span data-testid="hero-shopping-now" className="absolute top-4 left-4 chip bg-white px-3 py-2 flex items-center gap-2"><Eye size={12} className="text-[var(--brand)]" />{proof.shopping_now} people shopping now</span>}
             {star && (
               <Link to={`/product/${star.slug}`} data-testid="hero-product-pill" className="absolute bottom-4 left-4 right-4 text-black bg-white/95 backdrop-blur border-2 border-zinc-900 p-3 flex items-center gap-3">

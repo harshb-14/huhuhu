@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { pub } from "@/lib/api";
 import { cdn } from "@/lib/format";
 import Seo from "@/components/common/Seo";
+import { GridSk } from "@/components/common/Skeleton";
 
 export const PostCard = ({ p, big }) => (
   <Link to={`/blog/${p.slug}`} data-testid={`post-card-${p.slug}`} className={`group block ${big ? "md:col-span-2" : ""}`}>
@@ -33,7 +34,7 @@ export default function Blog() {
           ))}
         </div>
       )}
-      {!d && <div className="grid md:grid-cols-3 gap-8 mt-10">{[0, 1, 2].map((i) => <div key={i} className="aspect-[4/3] bg-zinc-100 animate-pulse" />)}</div>}
+      {!d && <GridSk n={3} className="grid md:grid-cols-3 gap-8 mt-10" />}
       {d && (d.items.length ? (
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-12 mt-10">{d.items.map((p, i) => <PostCard key={p.slug} p={p} big={i === 0 && !tag} />)}</div>
       ) : <p data-testid="blog-empty" className="text-zinc-500 mt-10">No posts yet. Check back soon.</p>)}

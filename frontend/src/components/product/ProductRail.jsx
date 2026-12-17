@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
+import { CardSk } from "@/components/common/Skeleton";
 
 export default function ProductRail({ eyebrow, title, items, link, testid }) {
   return (
@@ -14,7 +15,7 @@ export default function ProductRail({ eyebrow, title, items, link, testid }) {
       </div>
       <div className="flex gap-5 overflow-x-auto no-scrollbar snap-x pb-2">
         {items.length ? items.map((p) => <div key={p.id} className="w-[70%] sm:w-[42%] md:w-[30%] lg:w-[23%] shrink-0 snap-start"><ProductCard p={p} /></div>)
-          : [0, 1, 2, 3].map((i) => <div key={i} aria-hidden="true" className="w-[70%] sm:w-[42%] md:w-[30%] lg:w-[23%] shrink-0"><div className="aspect-[4/5] bg-zinc-100 animate-pulse" /><div className="h-4 w-3/4 bg-zinc-100 mt-3" /><div className="h-4 w-1/3 bg-zinc-100 mt-2" /></div>)}
+          : [0, 1, 2, 3].map((i) => <div key={i} className="w-[70%] sm:w-[42%] md:w-[30%] lg:w-[23%] shrink-0"><CardSk i={i} /></div>)}
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { Plus, Trash2 } from "lucide-react";
+import { PanelSk } from "@/components/common/Skeleton";
 
 const PRINTS = [[1, "DTG"], [17, "DTF"], [2, "Embroidery"], [3, "Screen print"], [5, "Sublimation"], [7, "Direct to film transfer"]];
 const PLACEMENTS = [["fr", "Front"], ["bk", "Back"], ["lp", "Left pocket"], ["rp", "Right pocket"], ["ls", "Left sleeve"], ["rs", "Right sleeve"]];
@@ -11,7 +12,7 @@ export default function QikinkConfig({ product, onClose }) {
   const api = useAuthedApi();
   const [cfg, setCfg] = useState(null);
   useEffect(() => { api("get", `/admin/products/${product.id}/qikink`).then(setCfg); }, [api, product.id]);
-  if (!cfg) return <p className="p-6 text-sm text-zinc-500">Loading…</p>;
+  if (!cfg) return <PanelSk rows={5} className="p-6" />;
   const set = (patch) => setCfg({ ...cfg, ...patch });
   const setDesign = (i, patch) => set({ designs: cfg.designs.map((d, j) => (j === i ? { ...d, ...patch } : d)) });
   const save = async () => {
