@@ -1,4 +1,4 @@
-import { SignIn, SignUp } from "@clerk/react";
+import { ClerkLoading, SignIn, SignUp } from "@clerk/react";
 import { Link, useSearchParams } from "react-router-dom";
 import { RefreshCw, ShieldCheck, Truck } from "lucide-react";
 import Logo from "@/components/common/Logo";
@@ -38,6 +38,19 @@ const COPY = {
 };
 
 const TRUST = [[Truck, "Free shipping ₹999+"], [ShieldCheck, "Secure UPI payments"], [RefreshCw, "Easy exchange"]];
+
+// Same height as the real form, so the card never sits empty (or jumps) while Clerk's script loads.
+function FormSkeleton() {
+  return (
+    <div aria-hidden="true" role="presentation" className="animate-pulse space-y-5" data-testid="auth-skeleton">
+      <div className="mx-auto h-8 w-3/4 rounded-lg bg-zinc-100" />
+      <div className="mx-auto h-4 w-5/6 rounded bg-zinc-100" />
+      <div className="h-12 rounded-xl bg-zinc-100" />
+      <div className="h-[52px] rounded-xl bg-zinc-100" />
+      <div className="h-12 rounded-xl bg-zinc-200" />
+    </div>
+  );
+}
 
 // Only same-site paths: this value comes from the URL, so never let it point elsewhere.
 const safePath = (p) => (p && p.startsWith("/") && !p.startsWith("//") ? p : null);
@@ -80,7 +93,8 @@ export function SignInPage() {
     <Shell mode={redirect === "/checkout" ? "checkout" : "in"}>
       <Seo title="Sign in" noindex />
       <div data-testid="sign-in-page">
-        <SignIn routing="path" path="/sign-in" signUpUrl={toSignUp} withSignUp forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
+        <ClerkLoading><FormSkeleton /></ClerkLoading>
+        <SignIn fallback={<FormSkeleton />} routing="path" path="/sign-in" signUpUrl={toSignUp} withSignUp forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
       </div>
     </Shell>
   );
@@ -92,7 +106,8 @@ export function SignUpPage() {
     <Shell mode={redirect === "/checkout" ? "checkout" : "up"}>
       <Seo title="Create account" noindex />
       <div data-testid="sign-up-page">
-        <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
+        <ClerkLoading><FormSkeleton /></ClerkLoading>
+        <SignUp fallback={<FormSkeleton />} routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
       </div>
     </Shell>
   );

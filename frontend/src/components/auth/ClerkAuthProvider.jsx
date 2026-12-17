@@ -8,7 +8,16 @@ const appearance = {
   variables: { colorPrimary: "var(--brand)", colorPrimaryForeground: "#ffffff", colorBackground: "#ffffff", colorText: "#18181b", fontFamily: "Archivo, sans-serif", borderRadius: "0.75rem" },
   elements: {
     formButtonPrimary: "!bg-none !shadow-none font-bold uppercase tracking-wider after:!hidden before:!hidden",
+    // Header avatar: same 36px box as the other icon buttons, centred on the same line.
+    userButtonBox: "flex items-center",
+    userButtonTrigger: "flex h-9 w-9 items-center justify-center rounded-full p-0 focus-visible:!shadow-[0_0_0_2px_var(--brand)]",
     userButtonAvatarBox: "h-9 w-9",
+    // The menu that opens from it.
+    userButtonPopoverCard: "rounded-2xl border border-zinc-200 shadow-[0_20px_50px_-20px_rgba(0,0,0,.4)]",
+    userPreviewMainIdentifier: "font-bold tracking-tight text-zinc-900",
+    userButtonPopoverActionButton: "py-3 hover:bg-zinc-50",
+    userButtonPopoverActionButtonText: "text-sm font-semibold text-zinc-800",
+    userButtonPopoverActionButtonIcon: "text-zinc-500",
   },
 };
 

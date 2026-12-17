@@ -95,7 +95,7 @@ export default function Header() {
           <span className="inline-flex items-center min-w-[36px] justify-center">{authLoaded ? <Show when="signed-out"><Link to="/sign-in" data-testid="sign-in-link" aria-label="Sign in" className={ico}><User size={20} /></Link></Show> : <Link to="/sign-in" data-testid="sign-in-link" aria-label="Sign in" className={ico}><User size={20} /></Link>}
           <Show when="signed-in">
             <Link to="/account" data-testid="account-link" className="hidden md:block chip hdr-ink opacity-80 hover:opacity-100 px-2">Orders</Link>
-            <div className="px-1"><UserButton /></div>
+            <div className="flex h-9 items-center px-1"><UserButton /></div>
           </Show></span>
           <button data-testid="cart-drawer-toggle" onClick={() => setCartOpen(true)} className="relative ml-1 btn-dark !bg-[var(--hdr-btn)] h-10 px-3 md:px-4 flex items-center gap-2 text-xs">
             <ShoppingBag size={16} /><span className="hidden sm:inline">Bag</span>
