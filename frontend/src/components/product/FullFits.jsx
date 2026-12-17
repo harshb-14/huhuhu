@@ -79,7 +79,7 @@ export default function FullFits() {
   return (
     <section id="full-fits" data-testid="full-fits" className="fest-skin bg-black text-white py-14 md:py-20 scroll-mt-20">
       <div className="max-w-[1400px] mx-auto px-4 md:px-8">
-        <p className="chip text-[var(--brand)]">Hoodie + sweats · Tee + sweats</p>
+        <p className="chip text-[var(--fest-gold)]">Hoodie + sweats · Tee + sweats</p>
         <h2 className="font-display text-4xl sm:text-5xl md:text-6xl uppercase leading-none mt-2">Full fits. One tap.</h2>
         <div className="flex flex-wrap items-end justify-between gap-4 mt-3">
           <p className="text-sm opacity-70 max-w-md">Styled head to toe. Pick your sizes, add the whole fit, and the set price applies in your bag.</p>

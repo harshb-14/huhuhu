@@ -32,7 +32,7 @@ export default function About() {
       <Seo title="About us: the story behind HuHuHu" description="Why HuHuHu exists, what the name means and how every outfit tells a story. Streetwear designed in India, for India." path="/about" />
       <header className="bg-zinc-950 text-white fest-skin">
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-16 md:py-24">
-          <p className="chip text-[var(--brand)]">Who we are</p>
+          <p className="chip text-[var(--fest-gold)]">Who we are</p>
           <h1 data-testid="about-title" className="font-display uppercase leading-[.9] text-5xl sm:text-7xl lg:text-8xl mt-4 max-w-5xl">Beyond trends. Every outfit tells a story.</h1>
           <p className="text-white/70 max-w-xl mt-6">HuHuHu is streetwear for people who laugh too loud, quote memes in real life and want their clothes to say something.</p>
         </div>

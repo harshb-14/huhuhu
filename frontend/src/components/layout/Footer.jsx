@@ -23,7 +23,7 @@ export default function Footer() {
       <InstagramStrip />
       <div data-testid="footer-marquee" className="fest-skin overflow-hidden border-b border-zinc-200 py-5" aria-hidden>
         <div className="marquee marquee-slow flex gap-12 font-display uppercase text-6xl md:text-8xl leading-none whitespace-nowrap select-none">
-          {[0, 1].map((k) => <span key={k} className="flex gap-12 text-zinc-200">{[TAGLINE, "Huhuhu"].filter(Boolean).map((t) => <span key={t} className="flex gap-12">{t}<span className="text-[var(--brand)]">✦</span></span>)}</span>)}
+          {[0, 1].map((k) => <span key={k} className="flex gap-12 text-zinc-200">{[TAGLINE, "Huhuhu"].filter(Boolean).map((t) => <span key={t} className="flex gap-12">{t}<span className="text-[var(--fest-gold)]">✦</span></span>)}</span>)}
         </div>
       </div>
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-14 grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-10">

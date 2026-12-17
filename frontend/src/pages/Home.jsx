@@ -86,7 +86,7 @@ function MemeStrip() {
   return (
     <div className="fest-skin bg-zinc-950 text-white overflow-hidden py-4 my-6" aria-hidden>
       <div className="marquee marquee-fast flex gap-10 whitespace-nowrap">
-        {[...MEMES, ...MEMES].map((m, i) => <span key={i} className="font-display text-3xl md:text-4xl uppercase flex items-center gap-10">{m}<span className="text-[var(--brand)]">✦</span></span>)}
+        {[...MEMES, ...MEMES].map((m, i) => <span key={i} className="font-display text-3xl md:text-4xl uppercase flex items-center gap-10">{m}<span className="text-[var(--fest-gold)]">✦</span></span>)}
       </div>
     </div>
   );
