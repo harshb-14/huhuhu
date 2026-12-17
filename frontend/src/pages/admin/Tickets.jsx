@@ -29,6 +29,10 @@ function Ticket({ t, onSaved, quick = [] }) {
     try { await api("patch", `/admin/tickets/${t.number}`, { reply, status }); setReply(""); toast.success(status === "resolved" ? "Resolved, customer emailed" : "Reply sent"); onSaved(); }
     catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
+  const remove = async () => {
+    if (!window.confirm(`Delete ticket ${t.number} and its photos forever?`)) return;
+    try { await api("delete", `/admin/tickets/${t.number}`); toast.success("Deleted"); onSaved(); } catch (e) { toast.error(errMsg(e)); }
+  };
   const late = t.status !== "resolved" && new Date(t.due_at) < new Date();
   return (
     <details data-testid={`ticket-${t.number}`} className={`border ${late ? "border-[var(--brand)]" : "border-zinc-200"} p-4`}>
@@ -49,6 +53,7 @@ function Ticket({ t, onSaved, quick = [] }) {
             {quick.map((q) => <button key={q.id} type="button" data-testid={`quick-${t.number}-${q.id}`} onClick={() => setReply(fill(q.text, t))} className="chip border border-zinc-300 hover:border-black px-2.5 py-1.5 transition-colors">{q.title}</button>)}
           </div>
         )}
+        <button type="button" data-testid={`ticket-delete-${t.number}`} onClick={remove} className="chip self-start text-zinc-500 hover:text-[var(--brand)] underline">Delete ticket</button>
         <textarea data-testid={`ticket-reply-${t.number}`} rows={5} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Reply to the customer (emailed to them)" className="field h-auto min-h-[120px] py-2 resize-y" />
         <div className="flex flex-wrap gap-2">
           <button data-testid={`ticket-send-${t.number}`} disabled={busy || !reply.trim()} onClick={() => save(null)} className="btn-dark h-9 px-4 text-xs disabled:opacity-50">Send reply</button>

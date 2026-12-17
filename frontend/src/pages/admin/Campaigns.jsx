@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarPlus, Pencil, BarChart3, Archive } from "lucide-react";
+import { CalendarPlus, Pencil, BarChart3, Archive, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { inr } from "@/lib/format";
@@ -85,6 +85,10 @@ export default function Campaigns() {
     catch (e) { toast.error(errMsg(e)); }
   };
   const archive = async (c) => { try { await api("delete", `/admin/campaigns/${c.slug}`); toast("Campaign turned off"); load(); } catch (e) { toast.error(errMsg(e)); } };
+  const forever = async (c) => {
+    if (!window.confirm(`Delete “${c.name}” forever?`)) return;
+    try { await api("delete", `/admin/campaigns/${c.slug}/forever`); toast.success("Deleted"); load(); } catch (e) { toast.error(errMsg(e)); }
+  };
   const used = new Set(list.map((c) => c.slug));
   return (
     <div data-testid="admin-campaigns">
@@ -99,7 +103,8 @@ export default function Campaigns() {
             <p className="font-mono text-sm">{c.discount_percent ? `${c.discount_percent}% off` : "no discount"}</p>
             <button data-testid={`campaign-insights-${c.slug}`} aria-label="Insights" onClick={() => setStats(c.slug)} className="p-2 hover:text-[var(--brand)]"><BarChart3 size={16} /></button>
             <button data-testid={`campaign-edit-${c.slug}`} aria-label="Edit" onClick={() => setEdit(c)} className="p-2 hover:text-[var(--brand)]"><Pencil size={16} /></button>
-            {c.active && <button data-testid={`campaign-off-${c.slug}`} aria-label="Turn off" onClick={() => archive(c)} className="p-2 hover:text-[var(--brand)]"><Archive size={16} /></button>}
+            {c.active ? <button data-testid={`campaign-off-${c.slug}`} aria-label="Turn off" onClick={() => archive(c)} className="p-2 hover:text-[var(--brand)]"><Archive size={16} /></button>
+              : <button data-testid={`campaign-delete-${c.slug}`} aria-label="Delete forever" title="Delete forever" onClick={() => forever(c)} className="p-2 hover:text-[var(--brand)]"><Trash2 size={16} /></button>}
           </div>
         ))}
       </div>

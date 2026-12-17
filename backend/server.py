@@ -19,7 +19,7 @@ from huhu.seed_v6 import migrate_v6
 from huhu.seed_v7 import migrate_v7
 from huhu.seed_v8 import migrate_slugs, migrate_v8
 from huhu.routers import instagram, outfits
-from huhu.routers import admin, admin_emails, admin_growth, admin_insights, carts, cms, engage, growth, orders, store, tickets
+from huhu.routers import admin, admin_emails, admin_growth, admin_insights, carts, cms, admin_manage, engage, growth, orders, store, tickets
 from huhu.security import SecurityHeaders
 from huhu.seed import (COLLECTIONS, COUPONS, DEFAULT_SETTINGS, EASY_COPY, ORIGINALS, ORIGINALS_SLUGS, PRICE_FIX, PRODUCTS,
                        RETIRED_COUPONS, SEED_VERSION, UGC_SAMPLES)
@@ -27,7 +27,7 @@ from huhu.media_seed import MEDIA, PEEKING_FLAT
 from huhu.services.campaigns import templates
 
 app = FastAPI(title="HuHuHu API", docs_url="/api/docs" if os.environ.get("ENABLE_DOCS") else None, openapi_url="/api/openapi.json" if os.environ.get("ENABLE_DOCS") else None, redoc_url=None)
-for r in (store.router, orders.router, carts.router, engage.router, growth.router, admin.router, admin_growth.router, admin_insights.router, admin_emails.router, cms.router, outfits.router, tickets.router, instagram.router, clerk_router):
+for r in (store.router, orders.router, carts.router, engage.router, growth.router, admin_manage.router, admin.router, admin_growth.router, admin_insights.router, admin_emails.router, cms.router, outfits.router, tickets.router, instagram.router, clerk_router):
     app.include_router(r)
 
 app.add_middleware(SecurityHeaders)
@@ -50,8 +50,10 @@ async def seed():
         await migrate_v7()
     if s.get("seed_version", 0) < 8:
         await migrate_v8()
+    gone = {t["key"] async for t in db.tombstones.find({"kind": "coupon"}, {"key": 1})}  # coupons an admin deleted on purpose stay deleted
     for c in COUPONS:
-        await db.coupons.update_one({"code": c["code"]}, {"$setOnInsert": c}, upsert=True)
+        if c["code"] not in gone:
+            await db.coupons.update_one({"code": c["code"]}, {"$setOnInsert": c}, upsert=True)
     await seed_growth()
 
 
@@ -99,6 +101,10 @@ async def migrate_catalogue():
 
 async def seed_growth():
     """Starter festival calendar and sample Instagram posts; admins edit or archive them."""
+    flag = (await db.settings.find_one({"id": "store"}, {"growth_seeded": 1})) or {}
+    if flag.get("growth_seeded"):
+        return  # an admin may delete the starter campaigns and sample posts for good
+    await db.settings.update_one({"id": "store"}, {"$set": {"growth_seeded": True}}, upsert=True)
     if not await db.campaigns.count_documents({}):
         best = {}
         for cat in ("tees", "hoodies"):

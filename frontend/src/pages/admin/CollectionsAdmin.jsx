@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAuthedApi, errMsg } from "@/lib/api";
@@ -21,6 +21,11 @@ export default function CollectionsAdmin() {
     try { await api("post", `/admin/collections${slug ? `?slug=${slug}` : ""}`, { ...body, sort: Number(body.sort) }); toast.success("Collection saved"); setEdit(null); load(); }
     catch (er) { toast.error(errMsg(er)); }
   };
+  const remove = async (c) => {
+    if (!window.confirm(`Delete the collection “${c.title}” forever?\n\nProducts in it are NOT deleted; they just leave this story.`)) return;
+    try { const r = await api("delete", `/admin/collections/${c.slug}`); toast.success(`Deleted. ${r.products_updated} product${r.products_updated === 1 ? "" : "s"} removed from it.`); load(); }
+    catch (er) { toast.error(errMsg(er)); }
+  };
   const set = (k, v) => setEdit((x) => ({ ...x, [k]: v }));
   return (
     <div data-testid="admin-collections">
@@ -32,7 +37,7 @@ export default function CollectionsAdmin() {
           <div key={c.slug} data-testid={`admin-collection-${c.slug}`} className={`border border-zinc-200 flex ${c.active ? "" : "opacity-50"}`}>
             {c.image && <img src={cdn(c.image, 200)} alt="" className="w-24 object-cover" />}
             <div className="p-4 flex-1 min-w-0">
-              <div className="flex justify-between gap-2"><p className="font-bold">{c.title}</p><button aria-label="Edit" data-testid={`edit-collection-${c.slug}`} onClick={() => setEdit(c)}><Pencil size={14} /></button></div>
+              <div className="flex justify-between gap-2"><p className="font-bold">{c.title}</p><span className="flex gap-3"><button aria-label="Edit" data-testid={`edit-collection-${c.slug}`} onClick={() => setEdit(c)}><Pencil size={14} /></button><button aria-label="Delete" data-testid={`delete-collection-${c.slug}`} onClick={() => remove(c)} className="hover:text-[var(--brand)]"><Trash2 size={14} /></button></span></div>
               <p className="text-xs text-zinc-500 line-clamp-3 mt-1">{c.story}</p>
               <p className="chip text-zinc-400 mt-2">/{c.slug} · order {c.sort}{c.active ? "" : " · hidden"}</p>
             </div>

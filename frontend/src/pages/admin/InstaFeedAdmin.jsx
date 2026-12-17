@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { cdn } from "@/lib/format";
@@ -33,6 +33,10 @@ export default function InstaFeedAdmin() {
   const api = useAuthedApi();
   const [list, setList] = useState([]);
   const [edit, setEdit] = useState(null);
+  const remove = async (p) => {
+    if (!window.confirm("Delete this post forever?")) return;
+    try { await api("delete", `/admin/ugc/${p.id}`); toast.success("Deleted"); load(); } catch (e) { toast.error(errMsg(e)); }
+  };
   const load = useCallback(() => api("get", "/admin/ugc").then(setList).catch((e) => toast.error(errMsg(e))), [api]);
   useEffect(() => { load(); }, [load]);
   const save = async (f) => {
@@ -49,7 +53,7 @@ export default function InstaFeedAdmin() {
           <div key={p.id} className={`border border-zinc-200 ${p.active ? "" : "opacity-40"}`}>
             <img src={cdn(p.image, 400)} alt="" className="aspect-[3/4] w-full object-cover" />
             <div className="p-3 flex items-center justify-between"><div><p className="font-bold text-sm">{p.handle}</p><p className="text-xs text-zinc-500">{p.product_slugs.length} product{p.product_slugs.length === 1 ? "" : "s"} tagged</p></div>
-              <button data-testid={`ugc-edit-${p.id}`} aria-label="Edit" onClick={() => setEdit(p)} className="p-2 hover:text-[var(--brand)]"><Pencil size={14} /></button></div>
+              <button data-testid={`ugc-edit-${p.id}`} aria-label="Edit" onClick={() => setEdit(p)} className="p-2 hover:text-[var(--brand)]"><Pencil size={14} /></button><button data-testid={`ugc-delete-${p.id}`} aria-label="Delete" onClick={() => remove(p)} className="p-2 hover:text-[var(--brand)]"><Trash2 size={14} /></button></div>
           </div>
         ))}
       </div>

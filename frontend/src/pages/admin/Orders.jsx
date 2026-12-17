@@ -2,18 +2,24 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuthedApi, errMsg } from "@/lib/api";
 import { inr } from "@/lib/format";
-import { Factory, RefreshCw, Truck } from "lucide-react";
+import { Factory, RefreshCw, Trash2, Truck } from "lucide-react";
+import { useStore } from "@/lib/store";
 import { H } from "./Overview";
 
 const STATUSES = ["placed", "processing", "shipped", "out_for_delivery", "delivered", "cancelled"];
 
 export default function Orders() {
   const api = useAuthedApi();
+  const { me } = useStore();
   const [list, setList] = useState([]);
   const [filter, setFilter] = useState("");
   const [open, setOpen] = useState(null);
   const load = useCallback(() => api("get", `/admin/orders${filter ? `?status=${filter}` : ""}`).then(setList), [api, filter]);
   useEffect(() => { load(); }, [load]);
+  const remove = async (o) => {
+    if (!window.confirm(`Delete order ${o.order_number} forever? It was never paid.`)) return;
+    try { await api("delete", `/admin/orders/${o.id}`); toast.success("Deleted"); setOpen(null); load(); } catch (e) { toast.error(errMsg(e)); }
+  };
   const ship = async (o) => {
     try { const r = await api("post", `/admin/orders/${o.id}/ship`); toast.success(r.awb ? `Shipped via ${r.courier} (${r.awb})` : "Sent to Shiprocket, AWB pending"); load(); }
     catch (e) { toast.error(errMsg(e)); }
@@ -59,6 +65,7 @@ export default function Orders() {
                 </tr>
                 {open === o.id && (
                   <tr className="bg-zinc-50"><td colSpan={6} className="p-5">
+                    {o.payment_status !== "paid" && me?.role === "owner" && <button data-testid={`delete-order-${o.order_number}`} onClick={() => remove(o)} className="chip text-zinc-500 hover:text-[var(--brand)] flex items-center gap-1 mb-4"><Trash2 size={12} />Delete this unpaid order</button>}
                     <div className="grid md:grid-cols-2 gap-6 text-sm">
                       <div>{o.items.map((i) => <p key={i.product_id + i.color + i.size}>{i.qty} × {i.name} ({i.color} / {i.size}) · {inr(i.price * i.qty)}</p>)}{o.coupon && <p className="text-green-600 mt-2">Coupon {o.coupon}: -{inr(o.discount)}</p>}</div>
                       <div className="text-zinc-600">

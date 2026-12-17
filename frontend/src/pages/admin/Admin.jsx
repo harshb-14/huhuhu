@@ -1,6 +1,6 @@
 import { Link, NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { Show, UserButton } from "@clerk/react";
-import { LayoutDashboard, Package, ShoppingCart, TicketPercent, Users, ArrowLeft, BookOpen, Palette, Layers, PartyPopper, Instagram, BarChart3, Mail, FileText, Newspaper, Boxes, Shirt, LifeBuoy } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart, TicketPercent, Users, ArrowLeft, BookOpen, Palette, Layers, PartyPopper, Instagram, BarChart3, Mail, FileText, Newspaper, Boxes, Shirt, LifeBuoy, Gift } from "lucide-react";
 import { isAdmin, isTeam } from "@/lib/roles";
 import { useStore } from "@/lib/store";
 import Logo from "@/components/common/Logo";
@@ -21,10 +21,11 @@ import ContentAdmin from "./ContentAdmin";
 import BlogAdmin from "./BlogAdmin";
 import Stock from "./Stock";
 import Outfits from "./Outfits";
+import Referrals from "./Referrals";
 import { PanelSk } from "@/components/common/Skeleton";
 
-const NAV = [["", "Overview", LayoutDashboard], ["analytics", "Analytics", BarChart3], ["products", "Products", Package], ["stock", "Stock", Boxes, true], ["orders", "Orders", ShoppingCart, true], ["tickets", "Support tickets", LifeBuoy, true], ["emails", "Emails", Mail], ["content", "Site content", FileText], ["blog", "Blog", Newspaper], ["collections", "Collections", BookOpen], ["campaigns", "Festival campaigns", PartyPopper], ["theme", "Theme & Store", Palette], ["instagram", "Instagram feed", Instagram], ["coupons", "Coupons", TicketPercent], ["combos", "Combo offers", Layers], ["outfits", "Full fits", Shirt], ["users", "Team & users", Users]];
-const ADMIN_ROUTES = [["", Overview], ["products", Products], ["emails", Emails], ["content", ContentAdmin], ["blog", BlogAdmin], ["coupons", Coupons], ["combos", Combos], ["outfits", Outfits], ["analytics", Analytics], ["campaigns", Campaigns], ["instagram", InstaFeedAdmin], ["users", UsersPage], ["collections", CollectionsAdmin], ["theme", ThemeSettings]];
+const NAV = [["", "Overview", LayoutDashboard], ["analytics", "Analytics", BarChart3], ["products", "Products", Package], ["stock", "Stock", Boxes, true], ["orders", "Orders", ShoppingCart, true], ["tickets", "Support tickets", LifeBuoy, true], ["emails", "Emails", Mail], ["content", "Site content", FileText], ["blog", "Blog", Newspaper], ["collections", "Collections", BookOpen], ["campaigns", "Festival campaigns", PartyPopper], ["theme", "Theme & Store", Palette], ["instagram", "Instagram feed", Instagram], ["coupons", "Coupons", TicketPercent], ["referrals", "Referrals & students", Gift], ["combos", "Combo offers", Layers], ["outfits", "Full fits", Shirt], ["users", "Team & users", Users]];
+const ADMIN_ROUTES = [["", Overview], ["products", Products], ["emails", Emails], ["content", ContentAdmin], ["blog", BlogAdmin], ["coupons", Coupons], ["referrals", Referrals], ["combos", Combos], ["outfits", Outfits], ["analytics", Analytics], ["campaigns", Campaigns], ["instagram", InstaFeedAdmin], ["users", UsersPage], ["collections", CollectionsAdmin], ["theme", ThemeSettings]];
 
 function Shell() {
   const { me } = useStore();

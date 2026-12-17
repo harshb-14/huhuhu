@@ -104,6 +104,10 @@ export default function Products() {
     catch (e) { toast.error(errMsg(e)); }
   };
   const archive = async (p) => { if (!window.confirm(`Archive ${p.name}? It'll be hidden from the store.`)) return; await api("delete", `/admin/products/${p.id}`); toast("Archived"); load(); };
+  const forever = async (p) => {
+    if (!window.confirm(`Delete ${p.name} forever?\n\nIt disappears from your catalogue for good. Past orders keep their own record of it.`)) return;
+    try { await api("delete", `/admin/products/${p.id}/forever`); toast.success("Deleted"); load(); } catch (e) { toast.error(errMsg(e)); }
+  };
   return (
     <div data-testid="admin-products">
       <div className="flex justify-between items-start"><H sub={`${list.filter((p) => p.active !== false).length} live products`}>Products</H>
@@ -125,7 +129,8 @@ export default function Products() {
                 <td className="pr-3 whitespace-nowrap">
                   <button data-testid={`qikink-product-${p.slug}`} aria-label="Qikink settings" onClick={() => setQk(p)} className="p-2 hover:text-[var(--brand)]"><Factory size={15} /></button>
                   <button data-testid={`edit-product-${p.slug}`} aria-label="Edit" onClick={() => setEdit({ ...EMPTY, ...p })} className="p-2 hover:text-[var(--brand)]"><Pencil size={15} /></button>
-                  {p.active !== false && <button data-testid={`archive-product-${p.slug}`} aria-label="Archive" onClick={() => archive(p)} className="p-2 hover:text-[var(--brand)]"><Archive size={15} /></button>}
+                  {p.active !== false ? <button data-testid={`archive-product-${p.slug}`} aria-label="Archive" onClick={() => archive(p)} className="p-2 hover:text-[var(--brand)]"><Archive size={15} /></button>
+                    : <button data-testid={`delete-product-${p.slug}`} aria-label="Delete forever" title="Delete forever" onClick={() => forever(p)} className="p-2 hover:text-[var(--brand)]"><Trash2 size={15} /></button>}
                 </td>
               </tr>
             ))}
