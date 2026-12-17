@@ -164,10 +164,12 @@ function CheckoutForm() {
           {!ready && <p data-testid="payments-setup-note" className="text-xs text-[var(--brand)] font-semibold mt-3">Online payments are being switched on. Your bag is saved, please check back shortly.</p>}
         </div>
       </div>
-      <button data-testid="place-order-btn" disabled={busy || !ready} className="btn-red w-full h-16 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
-        <Lock size={16} />{busy ? "Opening secure payment..." : `Pay securely · ${inr(quote.total)}`}
-      </button>
-      <p className="text-center text-xs text-zinc-500 -mt-6">You'll confirm in your UPI app or bank. We never see your PIN, card number or OTP.</p>
+      <div>
+        <button data-testid="place-order-btn" disabled={busy || !ready} className="btn-red w-full h-16 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+          <Lock size={16} />{busy ? "Opening secure payment..." : `Pay securely · ${inr(quote.total)}`}
+        </button>
+        <p className="text-center text-xs text-zinc-500 mt-3">You'll confirm in your UPI app or bank. We never see your PIN, card number or OTP.</p>
+      </div>
       <ul data-testid="pay-assurance" className="grid sm:grid-cols-3 gap-3">
         {[[EyeOff, "Your payment details stay private", "Payment happens in Razorpay's secure window. HuHuHu never sees or stores your card or UPI details.", null],
           [RotateCcw, "Wrong size? We'll sort it", "Exchange and refund rules are written in plain words.", ["/policies/returns", "Read the exchange policy"]],
