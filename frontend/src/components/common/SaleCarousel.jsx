@@ -80,7 +80,7 @@ function Slide({ s, eager, near, active }) {
           {s.images.map((src, n) => (
             <button key={src} type="button" data-testid={`sale-thumb-${s.id}-${n}`} aria-label={`Show photo ${n + 1}`} onClick={() => setMain(n)}
               className={`h-12 w-9 overflow-hidden border-2 transition-[transform,border-color] duration-200 ${n === main ? "border-white scale-105" : "border-white/25 opacity-70"}`}>
-              <img src={cdn(src, 120)} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+              <img src={cdn(src, 80)} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
             </button>
           ))}
         </div>

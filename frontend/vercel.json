@@ -2,18 +2,18 @@
   "rewrites": [
     {
       "source": "/llms.txt",
-      "destination": "https://api.huhuhu.in/api/llms.txt"
+      "destination": "https://huhuhu-ljkh.onrender.com/api/llms.txt"
     },
     {
       "source": "/sitemap.xml",
-      "destination": "https://api.huhuhu.in/api/sitemap.xml"
+      "destination": "https://huhuhu-ljkh.onrender.com/api/sitemap.xml"
     },
     {
       "source": "/api/(.*)",
       "destination": "https://huhuhu-ljkh.onrender.com/api/$1"
     },
     {
-      "source": "/((?!static/|favicon|logo).*)",
+      "source": "/((?!static/|favicon|logo|\\.well-known/).*)",
       "destination": "/index.html"
     }
   ],

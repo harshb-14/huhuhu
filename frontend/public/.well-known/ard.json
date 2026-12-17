@@ -1,0 +1,18 @@
+{
+  "specVersion": "0.9",
+  "host": { "displayName": "HuHuHu", "identifier": "https://www.huhuhu.in" },
+  "entries": [
+    {
+      "identifier": "urn:air:huhuhu.in:docs/llms-txt",
+      "displayName": "HuHuHu store guide for AI agents",
+      "type": "text/markdown",
+      "url": "https://www.huhuhu.in/llms.txt",
+      "description": "Plain-language summary of the HuHuHu streetwear store: what it sells, shipping, returns and where to find products.",
+      "representativeQueries": [
+        "what does HuHuHu sell",
+        "does HuHuHu ship across India",
+        "HuHuHu return and exchange policy"
+      ]
+    }
+  ]
+}
