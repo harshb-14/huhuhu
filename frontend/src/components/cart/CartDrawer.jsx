@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Minus, Plus, X, Truck, Gift, Tag } from "lucide-react";
+import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { pub } from "@/lib/api";
 import { cdn, inr, lineKey, stockOf } from "@/lib/format";
@@ -72,7 +73,7 @@ function UnlockNudge({ u }) {
 }
 
 function CouponBox() {
-  const { couponCode, setCouponCode, quote } = useStore();
+  const { couponCode, setCouponCode, setRef, quote } = useStore();
   const [v, setV] = useState(couponCode);
   const [rejected, setRejected] = useState("");  // why the last code was refused (the code itself is dropped, never kept or saved)
   const applied = couponCode && quote.coupon && quote.discount > 0;
@@ -81,7 +82,17 @@ function CouponBox() {
   useEffect(() => {
     if (couponCode && quote.coupon_error && !quote.coupon_unlock) { setRejected(quote.coupon_error); setCouponCode(""); }
   }, [couponCode, quote.coupon_error, quote.coupon_unlock, setCouponCode]);
-  const apply = (e) => { e.preventDefault(); setRejected(""); setCouponCode(v.trim().toUpperCase()); };
+  const apply = async (e) => {
+    e.preventDefault(); setRejected("");
+    const code = v.trim().toUpperCase();
+    if (/^[A-Z]{2,8}[A-Z0-9]{5}$/.test(code)) {  // a friend's personal invite code (e.g. ASHA4K7QM) typed instead of tapping their link
+      try {
+        const { data } = await pub.get("/referral/check", { params: { code } });
+        if (data.valid) { setRef({ code: data.code, from: data.from }); setCouponCode("FRIEND100"); setV("FRIEND100"); toast.success(`${data.from} sent you ₹${data.perk} off your first order`); return; }
+      } catch { /* not an invite code: try it as a normal coupon */ }
+    }
+    setCouponCode(code);
+  };
   const remove = () => { setV(""); setRejected(""); setCouponCode(""); };
   return (
     <div className="mb-4">

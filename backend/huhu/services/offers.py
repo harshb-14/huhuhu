@@ -7,6 +7,7 @@ import hmac
 import os
 import re
 import secrets
+import unicodedata
 
 REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O/1/I: codes get read out loud and typed on phones
 FRIEND_CODE, STUDENT_CODE = "FRIEND100", "STUDENT10"
@@ -18,7 +19,13 @@ def new_code(prefix: str, n: int) -> str:
 
 
 def normalise_ref(raw) -> str:
-    return re.sub(r"[^A-Z0-9]", "", str(raw or "").upper())[:12]
+    return re.sub(r"[^A-Z0-9]", "", str(raw or "").upper())[:16]
+
+
+def personal_code(name: str) -> str:
+    """Invite code with the customer's own name plus 5 random characters, e.g. HARSH4K7QM (33M combinations per name, so it can't be guessed)."""
+    stem = re.sub(r"[^A-Z]", "", unicodedata.normalize("NFKD", (name or "").split(" ")[0]).encode("ascii", "ignore").decode().upper())[:8]
+    return (stem if len(stem) >= 2 else "HU") + "".join(secrets.choice(REF_ALPHABET) for _ in range(5))
 
 
 def with_defaults(c: dict, welcome_code: str) -> dict:

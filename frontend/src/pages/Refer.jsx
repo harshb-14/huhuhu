@@ -22,7 +22,7 @@ function Mine() {
   return (
     <div className="mt-8">
       <div className="border-2 border-dashed border-zinc-900 p-6">
-        <p className="chip text-zinc-500">Your invite code</p>
+        <p className="chip text-zinc-500">Your personal code</p>
         <p data-testid="ref-code" className="font-mono text-4xl font-bold tracking-widest mt-1">{d.code}</p>
         <p className="text-sm text-zinc-500 mt-3 break-all">{link}</p>
         <div className="flex flex-wrap gap-3 mt-5">

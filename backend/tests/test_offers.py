@@ -71,6 +71,16 @@ class Referral(unittest.TestCase):
         self.assertEqual(o.normalise_ref(" hu-ab12 cd "), "HUAB12CD")
         self.assertEqual(o.normalise_ref(None), "")
 
+    def test_personal_code(self):
+        c = o.personal_code("Harsh Bhardwaj")
+        self.assertTrue(c.startswith("HARSH") and len(c) == 10 and set(c[5:]) <= set(o.REF_ALPHABET), c)
+        self.assertTrue(o.personal_code("Zoë").startswith("ZOE"))
+        self.assertTrue(o.personal_code("").startswith("HU"))
+        self.assertTrue(o.personal_code("A").startswith("HU"))
+        self.assertTrue(o.personal_code("Priyadarshini Kumar").startswith("PRIYADAR"))
+        self.assertNotEqual(o.personal_code("Asha"), o.personal_code("Asha"))
+        self.assertEqual(o.normalise_ref(c), c)
+
     def test_self_referral(self):
         ref = {"user_id": "r", "email": "r@x.in"}
         self.assertTrue(o.same_person(ref, {"user_id": "r"}, "", set()))

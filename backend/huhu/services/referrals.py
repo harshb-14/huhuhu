@@ -19,7 +19,7 @@ async def ensure_code(member: dict) -> str:
     if member.get("referral_code"):
         return member["referral_code"]
     for _ in range(8):
-        code = offers.new_code("HU", 6)
+        code = offers.personal_code(member.get("name", ""))
         res = await db.users.update_one({"user_id": member["user_id"], "referral_code": {"$exists": False}}, {"$set": {"referral_code": code}})
         if res.modified_count:
             return code
