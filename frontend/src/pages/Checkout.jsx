@@ -175,7 +175,7 @@ function CheckoutForm() {
       <ul data-testid="pay-assurance" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-zinc-600 border-t border-zinc-200 pt-5">
         <li className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-green-700" aria-hidden="true" />Receipt sent to your email</li>
         <li className="flex items-center gap-1.5"><RotateCcw size={14} className="text-green-700" aria-hidden="true" /><Link to="/policies/returns" target="_blank" className="underline hover:text-[var(--brand)]">Easy exchange</Link></li>
-        <li className="flex items-center gap-1.5"><LifeBuoy size={14} className="text-green-700" aria-hidden="true" /><Link to="/support" target="_blank" className="underline hover:text-[var(--brand)]">Real human support</Link></li>
+        <li className="flex items-center gap-1.5"><LifeBuoy size={14} className="text-green-700" aria-hidden="true" /><Link to="/support" target="_blank" className="underline hover:text-[var(--brand)]">24x7 support</Link></li>
       </ul>
     </form>
   );
