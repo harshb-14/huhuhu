@@ -1,5 +1,6 @@
 import { SignIn, SignUp } from "@clerk/react";
 import { Link, useSearchParams } from "react-router-dom";
+import { RefreshCw, ShieldCheck, Truck } from "lucide-react";
 import Logo from "@/components/common/Logo";
 import Seo from "@/components/common/Seo";
 
@@ -12,14 +13,14 @@ const authAppearance = {
     cardBox: "w-full max-w-none !overflow-visible shadow-none border-0 rounded-none bg-transparent",
     card: "w-full p-0 shadow-none border-0 bg-transparent gap-5",
     logoBox: "hidden",
-    headerTitle: "text-xl font-extrabold tracking-tight text-zinc-900",
-    headerSubtitle: "text-sm text-zinc-500",
+    headerTitle: "font-display text-3xl uppercase leading-none tracking-tight text-zinc-900",
+    headerSubtitle: "text-[15px] text-zinc-500",
     socialButtonsBlockButton: `${field} text-[15px] font-semibold hover:bg-zinc-50`,
     dividerText: "text-xs uppercase tracking-widest text-zinc-400",
     formFieldLabel: "text-xs font-bold uppercase tracking-wider text-zinc-500",
     formFieldInput: `${field} text-base`,
     phoneInputBox: "!h-[52px] overflow-hidden rounded-xl !shadow-[0_0_0_1px_#e4e4e7] focus-within:!shadow-[0_0_0_2px_#18181b] [&_button]:!h-[52px] [&_input]:!h-[52px] [&_input]:!min-h-[52px] [&_input]:!py-0 [&_input]:!leading-[52px] [&_input]:!text-[17px] [&_input]:!shadow-none",
-    formButtonPrimary: "h-12 rounded-xl !bg-[var(--brand)] !bg-none text-sm font-bold uppercase tracking-widest shadow-none hover:!bg-[var(--brand-dark)] transition-colors",
+    formButtonPrimary: "h-12 rounded-xl !bg-[var(--brand)] !bg-none !border-0 !shadow-none after:!hidden before:!hidden text-sm font-bold uppercase tracking-widest hover:!bg-[var(--brand-dark)] transition-colors",
     footer: "!mt-1 !bg-transparent !bg-none !border-0 !p-0 !shadow-none before:!hidden after:!hidden",
     footerAction: "!bg-transparent !border-0 !p-0 !m-0 !mt-4 justify-center",
     // Clerk's "Development mode" strip only exists on test-key instances; hide it locally, live keys never show it.
@@ -35,6 +36,8 @@ const COPY = {
   up: { kicker: "New here?", title: ["Join the", "gang."], sub: "Get ₹100 off your first order with WELCOME100." },
   checkout: { kicker: "Almost there", title: ["Your bag", "is waiting."], sub: "One quick step with your phone number. Everything in your bag is saved." },
 };
+
+const TRUST = [[Truck, "Free shipping ₹999+"], [ShieldCheck, "Secure UPI payments"], [RefreshCw, "Easy exchange"]];
 
 // Only same-site paths: this value comes from the URL, so never let it point elsewhere.
 const safePath = (p) => (p && p.startsWith("/") && !p.startsWith("//") ? p : null);
@@ -54,11 +57,17 @@ function Shell({ mode, children }) {
           <p className="mt-3 max-w-sm text-sm text-white/80 lg:text-base">{sub}</p>
         </div>
       </aside>
-      <section className="relative -mt-6 flex flex-1 flex-col justify-center rounded-t-[28px] bg-white px-6 pb-10 pt-8 lg:mt-0 lg:rounded-none lg:px-12">
-        <div className="mx-auto w-full max-w-sm">
+      <section className="relative -mt-6 flex flex-1 flex-col justify-center rounded-t-[28px] bg-white px-6 pb-10 pt-8 lg:mt-0 lg:rounded-none lg:bg-[#f5f2ee] lg:px-12 lg:py-16">
+        <div className="mx-auto w-full max-w-[26rem] lg:rounded-3xl lg:bg-white lg:p-9 lg:shadow-[0_30px_80px_-40px_rgba(0,0,0,.45)] lg:ring-1 lg:ring-black/5">
           {children}
-          <p className="chip mt-8 text-center !tracking-wider text-zinc-400">Free shipping ₹999+ · Secure UPI · Easy exchange</p>
         </div>
+        <ul className="mx-auto mt-8 grid w-full max-w-[26rem] grid-cols-3 gap-2 text-center">
+          {TRUST.map(([Icon, label]) => (
+            <li key={label} className="flex flex-col items-center gap-1.5 text-[11px] font-semibold uppercase leading-tight tracking-wide text-zinc-500">
+              <Icon size={18} strokeWidth={1.75} className="text-zinc-900" />{label}
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   );

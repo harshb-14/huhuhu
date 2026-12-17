@@ -3,8 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
 import Loader from "@/components/common/Loader";
 
+// Applies to every Clerk screen (sign-in, the account popup, the user menu): brand red, rounded like the rest of the site.
 const appearance = {
-  variables: { colorPrimary: "#18181b", colorPrimaryForeground: "#ffffff", colorBackground: "#ffffff", fontFamily: "Archivo, sans-serif", borderRadius: "2px" },
+  variables: { colorPrimary: "var(--brand)", colorPrimaryForeground: "#ffffff", colorBackground: "#ffffff", colorText: "#18181b", fontFamily: "Archivo, sans-serif", borderRadius: "0.75rem" },
+  elements: {
+    formButtonPrimary: "!bg-none !shadow-none font-bold uppercase tracking-wider after:!hidden before:!hidden",
+    userButtonAvatarBox: "h-9 w-9",
+  },
+};
+
+const localization = {
+  signIn: { start: { titleCombined: "Sign in to HuHuHu", subtitleCombined: "Phone number? We'll text you a 6-digit code. No password to remember.", title: "Enter your number", subtitle: "We'll text you a 6-digit code. No password to remember." } },
+  signUp: { start: { titleCombined: "Create your account", subtitleCombined: "Just your number and your name. Takes 20 seconds.", title: "Join the gang", subtitle: "Just your number and your name. Takes 20 seconds." } },
 };
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -41,6 +51,7 @@ export default function ClerkAuthProvider({ children }) {
       publishableKey={config.publishable_key}
       proxyUrl={config.proxy_url || undefined}
       appearance={appearance}
+      localization={localization}
       routerPush={(to) => navigate(to)}
       routerReplace={(to) => navigate(to, { replace: true })}
       signInUrl="/sign-in"
