@@ -17,10 +17,10 @@ function StoriesMenu({ cols, ink }) {
     <div className="relative group">
       <Link to="/collections" className={`nav-link block whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider ${ink ? "hdr-ink" : "text-[var(--brand)]"}`}>Stories</Link>
       <div className="menu-pop absolute left-0 top-full pt-4">
-        <div className="bg-white border-2 border-zinc-900 p-2 w-72 shadow-xl">
+        <div className="bg-white text-zinc-900 border-2 border-zinc-900 p-2 w-72 shadow-xl">
           {cols.map((c) => (
             <Link key={c.slug} to={`/collections/${c.slug}`} className="block p-3 hover:bg-zinc-100">
-              <p className="font-bold text-sm">{c.title}</p><p className="text-xs text-zinc-500 line-clamp-1">{c.story}</p>
+              <p className="font-bold text-sm text-zinc-900">{c.title}</p><p className="text-xs text-zinc-500 line-clamp-1">{c.story}</p>
             </Link>
           ))}
         </div>
