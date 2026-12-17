@@ -43,12 +43,12 @@ function Summary() {
   return (
     <div className="bg-zinc-50 border border-zinc-200 p-6 md:p-8 lg:sticky lg:top-24">
       <p className="font-display text-2xl uppercase mb-5">Order summary</p>
-      <div className="space-y-4 max-h-72 overflow-y-auto">
+      <div className="space-y-4 max-h-72 overflow-y-auto pt-3 pr-2 -mt-3">
         {cart.map((i) => (
           <div key={i.product_id + i.color + i.size} className="flex gap-3">
             <div className="relative"><img src={i.image} alt="" className="h-16 w-14 object-cover" /><span className="absolute -top-2 -right-2 bg-[var(--brand)] text-white text-[10px] font-bold h-5 w-5 rounded-full grid place-items-center">{i.qty}</span></div>
-            <div className="flex-1 text-sm"><p className="font-semibold leading-tight">{i.name}</p><p className="chip text-zinc-500 mt-1">{i.color} / {i.size}</p></div>
-            <span className="font-mono text-sm">{inr(i.price * i.qty)}</span>
+            <div className="flex-1 min-w-0 text-sm"><p className="font-semibold leading-tight break-words">{i.name}</p><p className="chip text-zinc-500 mt-1">{i.color} / {i.size}</p></div>
+            <span className="font-mono text-sm shrink-0">{inr(i.price * i.qty)}</span>
           </div>
         ))}
       </div>
