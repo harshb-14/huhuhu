@@ -24,7 +24,7 @@ export default function BootGate({ maxWait = 3000 }) {
   useEffect(() => {
     if (done) return;
     let ok = 0;
-    const tick = setInterval(() => { ok = firstScreenReady() ? ok + 1 : 0; if (ok >= 2) setReady(true); }, 100);
+    const tick = setInterval(() => { ok = firstScreenReady() ? ok + 1 : 0; if (ok >= 2) setReady(true); }, 200);
     const cap = setTimeout(() => setReady(true), maxWait);
     return () => { clearInterval(tick); clearTimeout(cap); };
   }, [maxWait]);
