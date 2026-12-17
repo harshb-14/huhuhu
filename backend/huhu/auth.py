@@ -25,12 +25,16 @@ def effective_role(role) -> str:
     return role if role in ROLES else DEFAULT_ROLE
 
 
+def _admin_emails() -> set:
+    return {e.strip().lower() for e in os.environ.get("ADMIN_EMAIL", "").split(",") if e.strip()}
+
+
 def _clerk_profile(user_id: str) -> dict:
     r = requests.get(f"https://api.clerk.com/v1/users/{user_id}", timeout=10,
                      headers={"Authorization": f"Bearer {os.environ['CLERK_SECRET_KEY']}", "User-Agent": "huhuhu-store"})
     r.raise_for_status()
     cu = r.json()
-    admins = {e.strip().lower() for e in os.environ.get("ADMIN_EMAIL", "").split(",") if e.strip()}
+    admins = _admin_emails()
     emails = cu.get("email_addresses") or []
     verified = {e["email_address"].lower() for e in emails if (e.get("verification") or {}).get("status") == "verified"}
     is_admin = bool(verified & admins)
@@ -50,9 +54,11 @@ async def _first_role(prof: dict) -> str:
 async def current_member(user: dict = Depends(require_user)) -> dict:
     uid = user["user_id"]
     member = await db.users.find_one({"user_id": uid}, {"_id": 0})
-    if member is None or not member.get("role") or "email" not in member:  # phone-only accounts store "" once, so Clerk is asked once, not on every request
+    # An owner email added to ADMIN_EMAIL later still promotes an existing account: re-check with Clerk (verified emails only) until it sticks.
+    owner_pending = bool(member and member.get("role") != "owner" and (member.get("email") or "").lower() in _admin_emails())
+    if member is None or not member.get("role") or "email" not in member or owner_pending:  # phone-only accounts store "" once, so Clerk is asked once, not on every request
         prof = _clerk_profile(uid)
-        role = (member or {}).get("role") or await _first_role(prof)
+        role = "owner" if prof["is_admin"] else (member or {}).get("role") or await _first_role(prof)
         member = await db.users.find_one_and_update(
             {"user_id": uid},
             {"$set": {"email": prof["email"], "name": prof["name"], "role": role},
