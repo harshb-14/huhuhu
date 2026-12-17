@@ -148,3 +148,21 @@ html, body { overflow-x: clip; }
 
 /* Modals set body{pointer-events:none}; keep toasts (Undo buttons) tappable above them. */
 [data-sonner-toaster] { pointer-events: auto; }
+
+
+/* ---- Motion polish (all of it switches off under prefers-reduced-motion) ---- */
+.nav-link { position: relative; }
+.nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 2px; background: var(--brand); transform: scaleX(0); transform-origin: left; transition: transform .28s cubic-bezier(.2,.7,.2,1); }
+.nav-link:hover::after, .nav-link:focus-visible::after, .nav-link.is-active::after { transform: scaleX(1); }
+.menu-pop { opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s ease, transform .2s cubic-bezier(.2,.7,.2,1), visibility 0s linear .2s; }
+.group:hover > .menu-pop, .group:focus-within > .menu-pop { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+@keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.heart-pop { animation: heart-pop .35s cubic-bezier(.2,.7,.2,1); }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.bump { animation: bump .35s cubic-bezier(.2,.7,.2,1); }
+.stagger > * { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; }
+.stagger > *:nth-child(4n+2) { animation-delay: 60ms; }
+.stagger > *:nth-child(4n+3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4n+4) { animation-delay: 180ms; }
+button, a, [role="button"], select, input { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .nav-link::after, .menu-pop { transition: none; } .heart-pop, .bump, .stagger > * { animation: none; } }

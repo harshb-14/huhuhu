@@ -98,7 +98,7 @@ export default function Shop() {
           <button type="button" data-testid="shop-retry" onClick={() => setRetry((n) => n + 1)} className="btn-red h-11 px-6 text-xs mt-5">Try again</button>
         </div>
       ) : items && items.length === 0 && <p className="py-20 text-center font-marker text-2xl text-zinc-500">no styles here yet. new story loading...</p>}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 md:gap-x-5 gap-y-10">
+      <div className="stagger grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 md:gap-x-5 gap-y-10">
         {(items || Array.from({ length: 8 })).map((p, i) => p ? <ProductCard key={p.id} p={p} eager={i < 4} /> : <div key={i} className="aspect-[4/5] bg-zinc-100 animate-pulse" />)}
       </div>
     </div>

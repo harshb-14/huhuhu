@@ -13,7 +13,7 @@ export default function Wishlist() {
       {wish.length === 0 ? (
         <div className="py-20 text-center"><p className="font-marker text-2xl text-zinc-600">nothing saved. commitment issues?</p><Link to="/shop" className="btn-red inline-flex h-12 px-6 items-center mt-6 text-xs">Browse fits</Link></div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10 mt-10">{wish.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+        <div className="stagger grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10 mt-10">{wish.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       )}
     </div>
   );

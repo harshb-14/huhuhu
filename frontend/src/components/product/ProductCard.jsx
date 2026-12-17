@@ -25,7 +25,7 @@ export default function ProductCard({ p, eager = false }) {
         {left === 0 && <span className="absolute inset-0 grid place-items-center bg-white/70 font-display text-3xl uppercase">Sold out</span>}
       </Link>
       <button data-testid={`wishlist-toggle-${p.slug}`} aria-label="Save to wishlist" onClick={() => toggleWish(p)} className="absolute top-3 right-3 h-9 w-9 grid place-items-center bg-white/90 hover:bg-white rounded-full">
-        <Heart size={16} className={inWish(p.id) ? "fill-[var(--brand)] text-[var(--brand)]" : "text-zinc-900"} />
+        <Heart key={inWish(p.id) ? "on" : "off"} size={16} className={inWish(p.id) ? "heart-pop fill-[var(--brand)] text-[var(--brand)]" : "text-zinc-900"} />
       </button>
       <div className="pt-3">
         <div className="flex items-start justify-between gap-2">

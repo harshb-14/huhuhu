@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Show, UserButton, useAuth } from "@clerk/react";
 import { Search, Heart, ShoppingBag, Menu, User, ShieldCheck, Truck } from "lucide-react";
 import MobileMenu from "./MobileMenu";
@@ -15,8 +15,8 @@ const SearchDialog = lazy(() => import("./SearchDialog"));
 function StoriesMenu({ cols, ink }) {
   return (
     <div className="relative group">
-      <Link to="/collections" className={`block whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider ${ink ? "hdr-ink" : "text-[var(--brand)]"}`}>Stories</Link>
-      <div className="absolute left-0 top-full pt-4 hidden group-hover:block">
+      <Link to="/collections" className={`nav-link block whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider ${ink ? "hdr-ink" : "text-[var(--brand)]"}`}>Stories</Link>
+      <div className="menu-pop absolute left-0 top-full pt-4">
         <div className="bg-white border-2 border-zinc-900 p-2 w-72 shadow-xl">
           {cols.map((c) => (
             <Link key={c.slug} to={`/collections/${c.slug}`} className="block p-3 hover:bg-zinc-100">
@@ -53,6 +53,7 @@ export default function Header() {
   const drop = config.campaign || config.upcoming;
   const fest = festOf(config);
   const LINKS = config.content.site.nav;
+  const loc = useLocation();
   const [search, setSearch] = useState(false);
   const [mob, setMob] = useState(false);
   const cols = useCachedGet("/collections", null, []);
@@ -77,11 +78,11 @@ export default function Header() {
         <div className="hidden lg:flex items-start h-6 shrink-0 ml-5 xl:ml-8 xl:mr-2"><StoriesMenu cols={cols} ink={fest.festive} /></div>
         <nav className="hidden lg:flex flex-1 flex-wrap items-center content-start h-6 gap-x-3 xl:gap-x-5 gap-y-8 min-w-0 overflow-hidden">
           {LINKS.map((l) => (
-            <NavLink key={l.to} to={l.to} data-testid={`nav-${l.label.toLowerCase().replace(/\s+/g, "-")}`} className="whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wide xl:tracking-wider hdr-ink opacity-90 hover:opacity-100 relative group">
-              {l.label}<span className="absolute -bottom-1 left-0 h-[2px] w-0 bg-[var(--brand)] group-hover:w-full transition-[width] duration-200" />
+            <NavLink key={l.to} to={l.to} data-testid={`nav-${l.label.toLowerCase().replace(/\s+/g, "-")}`} className={`nav-link whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wide xl:tracking-wider hdr-ink opacity-90 hover:opacity-100 ${l.to === loc.pathname + loc.search ? "is-active" : ""}`}>
+              {l.label}
             </NavLink>
           ))}
-          <NavLink to="/blog" data-testid="nav-journal" className="hidden 2xl:block whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider hdr-ink opacity-90 hover:opacity-100">Journal</NavLink>
+          <NavLink to="/blog" data-testid="nav-journal" className="nav-link hidden 2xl:block whitespace-nowrap leading-6 text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider hdr-ink opacity-90 hover:opacity-100">Journal</NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-0.5">
           {drop && <Link to={`/drops/${drop.slug}`} data-testid="nav-drop" className={`hidden 2xl:inline-block shrink-0 mr-2 whitespace-nowrap text-[12px] xl:text-[13px] font-extrabold uppercase tracking-wider ${fest.festive ? "bg-[var(--hdr-btn)]" : "bg-[var(--brand)]"} text-white px-2.5 py-1 wiggle`}>{drop.name}</Link>}
@@ -100,7 +101,7 @@ export default function Header() {
           <button data-testid="cart-drawer-toggle" onClick={() => setCartOpen(true)} className="relative ml-1 btn-dark !bg-[var(--hdr-btn)] h-10 px-3 md:px-4 flex items-center gap-2 text-xs">
             <ShoppingBag size={16} /><span className="hidden sm:inline">Bag</span>
             <SaleSticker c={config.campaign} sale={fest.sale} />
-            <span data-testid="cart-count" className={`${fest.dark || fest.festive ? "bg-white text-black" : "bg-[var(--brand)]"} rounded-full px-2 py-0.5 text-[11px]`}>{count}</span>
+            <span key={count} data-testid="cart-count" className={`bump ${fest.dark || fest.festive ? "bg-white text-black" : "bg-[var(--brand)]"} rounded-full px-2 py-0.5 text-[11px]`}>{count}</span>
           </button>
         </div>
       </div>
