@@ -13,6 +13,7 @@ import GiftWrap from "@/components/cart/GiftWrap";
 import { track } from "@/lib/analytics";
 import { emailRef } from "@/lib/analytics";
 import Seo from "@/components/common/Seo";
+import { Req, ReqNote } from "@/components/common/Field";
 
 const validate = (a) => {
   const e = {};
@@ -125,10 +126,11 @@ function CheckoutForm() {
     <form onSubmit={place} noValidate className="space-y-10">
       <div>
         <p className="font-display text-2xl uppercase mb-5"><span className="text-[var(--brand)]">01</span> Where's it going?</p>
+        <ReqNote className="-mt-3 mb-4" />
         <div className="grid grid-cols-2 gap-3">
           {FIELDS.map(([k, label, span]) => (
             <div key={k} className={span}>
-              <label htmlFor={`addr-${k}`} className="chip text-zinc-500 block mb-1">{label}</label>
+              <label htmlFor={`addr-${k}`} className="chip text-zinc-500 block mb-1">{label}{k !== "line2" && <Req />}</label>
               {k === "state" ? (
                 <select id="addr-state" data-testid="address-state" name="state" autoComplete="address-level1" aria-invalid={!!errors.state} value={addr.state}
                   onChange={(e) => { setAddr({ ...addr, state: e.target.value }); if (errors.state) setErrors({ ...errors, state: undefined }); }}

@@ -4,6 +4,7 @@ import { Search, PackageCheck } from "lucide-react";
 import { pub, errMsg } from "@/lib/api";
 import { cdn } from "@/lib/format";
 import OrderTracker from "@/components/common/OrderTracker";
+import { Field, ReqNote } from "@/components/common/Field";
 import Seo from "@/components/common/Seo";
 
 export default function Track() {
@@ -25,9 +26,10 @@ export default function Track() {
       <p className="chip text-[var(--brand)]">Where's my fit?</p>
       <h1 className="font-display text-5xl md:text-6xl uppercase mt-2">Track your order</h1>
       <form onSubmit={go} className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 mt-8">
-        <input data-testid="track-order-input" required value={num} onChange={(e) => setNum(e.target.value)} placeholder="Order no. (e.g. HU12345678)" className="field uppercase" />
-        <input data-testid="track-phone-input" required inputMode="numeric" maxLength={10} pattern="\d{10}" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit phone" className="field" />
-        <button data-testid="track-submit-btn" disabled={busy} className="btn-red h-11 px-6 text-xs flex items-center gap-2 justify-center"><Search size={14} />Track</button>
+        <ReqNote className="sm:col-span-3 -mb-1" />
+        <Field id="tr-order" label="Order number" required><input id="tr-order" data-testid="track-order-input" required value={num} onChange={(e) => setNum(e.target.value)} placeholder="e.g. HU12345678" className="field w-full uppercase placeholder:normal-case" /></Field>
+        <Field id="tr-phone" label="Phone number" required><input id="tr-phone" data-testid="track-phone-input" required inputMode="numeric" autoComplete="tel-national" maxLength={10} pattern="\d{10}" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10 digits" className="field w-full" /></Field>
+        <button data-testid="track-submit-btn" disabled={busy} className="btn-red h-11 px-6 self-end text-xs flex items-center gap-2 justify-center"><Search size={14} />Track</button>
       </form>
       {err && <p data-testid="track-error" className="text-sm text-red-600 mt-4">{err}</p>}
       {res && (

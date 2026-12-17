@@ -5,6 +5,7 @@ import { GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthedApi } from "@/lib/api";
 import { useStore } from "@/lib/store";
+import { Field, ReqNote } from "@/components/common/Field";
 import Seo from "@/components/common/Seo";
 import { PanelSk } from "@/components/common/Skeleton";
 
@@ -32,16 +33,16 @@ function Verify() {
   );
   return (
     <form onSubmit={step === "email" ? start : verify} className="mt-8 border border-zinc-200 p-6 space-y-4">
+      <ReqNote />
       {step === "email" ? (
-        <label className="block text-sm font-semibold">College email
-          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@college.ac.in" className="mt-1 w-full border border-zinc-300 px-3 py-3 font-normal" />
-          <span className="block text-xs font-normal text-zinc-500 mt-1">Ends in .ac.in, .edu.in or .edu. We only use it to verify you.</span>
-        </label>
+        <Field id="st-email" label="College email" required hint="Ends in .ac.in, .edu.in or .edu. We only use it to verify you.">
+          <input id="st-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@college.ac.in" className="w-full border border-zinc-300 px-3 py-3" />
+        </Field>
       ) : (
-        <label className="block text-sm font-semibold">6-digit code sent to {email}
-          <input inputMode="numeric" pattern="\d{6}" maxLength={6} required autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="mt-1 w-full border border-zinc-300 px-3 py-3 font-mono text-2xl tracking-[0.4em]" />
-          <button type="button" onClick={() => { setStep("email"); setCode(""); }} className="text-xs font-normal underline text-zinc-500 mt-1">Wrong email? Start over</button>
-        </label>
+        <Field id="st-code" label={`6-digit code sent to ${email}`} required>
+          <input id="st-code" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="w-full border border-zinc-300 px-3 py-3 font-mono text-2xl tracking-[0.4em]" />
+          <button type="button" onClick={() => { setStep("email"); setCode(""); }} className="text-xs underline text-zinc-500 mt-1">Wrong email? Start over</button>
+        </Field>
       )}
       <button disabled={busy} className="btn-red py-3 w-full">{busy ? "Please wait…" : step === "email" ? "Send code" : "Verify"}</button>
     </form>

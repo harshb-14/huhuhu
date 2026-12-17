@@ -1,3 +1,4 @@
+import { Field, ReqNote } from "@/components/common/Field";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, LifeBuoy, Search } from "lucide-react";
@@ -24,16 +25,17 @@ function RaiseForm({ onDone }) {
   const field = "field h-12 w-full";
   return (
     <form data-testid="ticket-form" onSubmit={submit} className="grid sm:grid-cols-2 gap-3">
-      <input data-testid="ticket-name" required minLength={2} placeholder="Your name" value={f.name} onChange={set("name")} className={field} />
-      <input data-testid="ticket-email" required type="email" placeholder="Email" value={f.email} onChange={set("email")} className={field} />
-      <input data-testid="ticket-phone" inputMode="numeric" pattern="[6-9][0-9]{9}" title="10-digit mobile number" placeholder="Mobile (optional)" value={f.phone} onChange={set("phone")} className={field} />
-      <input data-testid="ticket-order" placeholder="Order number (if any), e.g. HU000123" value={f.order_number} onChange={set("order_number")} className={field} />
+      <ReqNote className="sm:col-span-2 -mb-1" />
+      <Field id="t-name" label="Your name" required><input id="t-name" data-testid="ticket-name" required minLength={2} autoComplete="name" value={f.name} onChange={set("name")} className={field} /></Field>
+      <Field id="t-email" label="Email" required><input id="t-email" data-testid="ticket-email" required type="email" autoComplete="email" value={f.email} onChange={set("email")} className={field} /></Field>
+      <Field id="t-phone" label="Mobile (optional)"><input id="t-phone" data-testid="ticket-phone" inputMode="numeric" pattern="[6-9][0-9]{9}" title="10-digit mobile number" autoComplete="tel-national" value={f.phone} onChange={set("phone")} className={field} /></Field>
+      <Field id="t-order" label="Order number (optional)"><input id="t-order" data-testid="ticket-order" placeholder="e.g. HU00000123" value={f.order_number} onChange={set("order_number")} className={field} /></Field>
       <div className="sm:col-span-2 flex flex-wrap gap-2" role="radiogroup" aria-label="What is it about?">
         {CATS.map(([k, l]) => <button key={k} type="button" data-testid={`ticket-cat-${k}`} aria-pressed={f.category === k} onClick={() => setF((x) => ({ ...x, category: k }))}
           className={`chip px-3 py-2 border transition-colors ${f.category === k ? "bg-black text-white border-black" : "border-zinc-300 hover:border-black"}`}>{l}</button>)}
       </div>
-      <input data-testid="ticket-subject" required minLength={4} maxLength={120} placeholder="Subject, e.g. Need a size exchange" value={f.subject} onChange={set("subject")} className={`${field} sm:col-span-2`} />
-      <textarea data-testid="ticket-message" required minLength={10} maxLength={2000} rows={7} placeholder="Tell us what happened: what you ordered, what went wrong and how we can make it right." value={f.message} onChange={set("message")} className="field py-3 h-auto min-h-[170px] leading-relaxed sm:col-span-2 resize-y" />
+      <Field id="t-subject" label="Subject" required className="sm:col-span-2"><input id="t-subject" data-testid="ticket-subject" required minLength={4} maxLength={120} placeholder="e.g. Need a size exchange" value={f.subject} onChange={set("subject")} className={field} /></Field>
+      <Field id="t-message" label="What happened?" required className="sm:col-span-2"><textarea id="t-message" data-testid="ticket-message" required minLength={10} maxLength={2000} rows={7} placeholder="What you ordered, what went wrong and how we can make it right." value={f.message} onChange={set("message")} className="field py-3 h-auto min-h-[170px] leading-relaxed sm:col-span-2 resize-y" /></Field>
       <PhotoPicker value={photos} onChange={setPhotos} onBusy={setUploading} />
       <button data-testid="ticket-submit" disabled={busy || uploading} className="btn-red h-12 text-xs sm:col-span-2">{busy ? "Raising..." : uploading ? "Uploading photos..." : "Raise ticket"}</button>
     </form>
@@ -54,9 +56,10 @@ function Status({ init }) {
   return (
     <div>
       <form onSubmit={look} className="grid sm:grid-cols-[1fr_1fr_auto] gap-3">
-        <input data-testid="status-number" required placeholder="Ticket number, e.g. TKT48213907" value={q.number} onChange={(e) => setQ((x) => ({ ...x, number: e.target.value }))} className="field h-12 uppercase" />
-        <input data-testid="status-email" required={!init.key} type="email" placeholder="Email used" value={q.email} onChange={(e) => setQ((x) => ({ ...x, email: e.target.value }))} className="field h-12" />
-        <button data-testid="status-submit" disabled={busy} className="btn-dark h-12 px-6 text-xs flex items-center justify-center gap-2"><Search size={14} />Check</button>
+        <ReqNote className="sm:col-span-3 -mb-1" />
+        <Field id="s-number" label="Ticket number" required><input id="s-number" data-testid="status-number" required placeholder="e.g. TKT48213907" value={q.number} onChange={(e) => setQ((x) => ({ ...x, number: e.target.value }))} className="field h-12 w-full uppercase placeholder:normal-case" /></Field>
+        <Field id="s-email" label="Email used" required={!init.key}><input id="s-email" data-testid="status-email" required={!init.key} type="email" autoComplete="email" value={q.email} onChange={(e) => setQ((x) => ({ ...x, email: e.target.value }))} className="field h-12 w-full" /></Field>
+        <button data-testid="status-submit" disabled={busy} className="btn-dark h-12 px-6 self-end text-xs flex items-center justify-center gap-2"><Search size={14} />Check</button>
       </form>
       {t && (
         <div data-testid="ticket-status-card" className="mt-6 border-2 border-black p-5">

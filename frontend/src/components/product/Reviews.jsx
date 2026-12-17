@@ -1,3 +1,4 @@
+import { Field } from "@/components/common/Field";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Show } from "@clerk/react";
@@ -32,7 +33,7 @@ function ReviewForm({ productId, onAdded }) {
     <form onSubmit={submit} className="bg-white border border-zinc-200 p-6">
       <p className="font-bold mb-3">Rate this fit</p>
       <Stars n={rating} onPick={setRating} size={22} />
-      <textarea data-testid="review-text-input" required minLength={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="How did it make you feel?" className="w-full mt-4 bg-white border border-zinc-200 p-3 text-sm h-24 outline-none focus:border-zinc-400" />
+      <Field id="rv-text" label="Your review" required className="mt-4"><textarea id="rv-text" data-testid="review-text-input" required minLength={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="How did it make you feel?" className="w-full bg-white border border-zinc-200 p-3 text-sm h-24 outline-none focus:border-zinc-400" /></Field>
       <button data-testid="review-submit-btn" disabled={busy} className="btn-red h-11 px-6 text-xs mt-3">Post review</button>
     </form>
   );
