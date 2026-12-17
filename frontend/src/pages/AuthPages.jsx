@@ -1,4 +1,4 @@
-import { ClerkLoading, SignIn, SignUp } from "@clerk/react";
+import { SignIn, SignUp } from "@clerk/react";
 import { Link, useSearchParams } from "react-router-dom";
 import { RefreshCw, ShieldCheck, Truck } from "lucide-react";
 import Logo from "@/components/common/Logo";
@@ -42,11 +42,11 @@ const TRUST = [[Truck, "Free shipping ₹999+"], [ShieldCheck, "Secure UPI payme
 // Same height as the real form, so the card never sits empty (or jumps) while Clerk's script loads.
 function FormSkeleton() {
   return (
-    <div aria-hidden="true" role="presentation" className="animate-pulse space-y-5" data-testid="auth-skeleton">
-      <div className="mx-auto h-8 w-3/4 rounded-lg bg-zinc-100" />
-      <div className="mx-auto h-4 w-5/6 rounded bg-zinc-100" />
+    <div aria-hidden="true" role="presentation" className="animate-pulse space-y-5 pb-4" data-testid="auth-skeleton">
+      <div className="space-y-3"><div className="mx-auto h-9 w-4/5 rounded-lg bg-zinc-100" /><div className="mx-auto h-4 w-full rounded bg-zinc-100" /><div className="mx-auto h-4 w-2/3 rounded bg-zinc-100" /></div>
       <div className="h-12 rounded-xl bg-zinc-100" />
-      <div className="h-[52px] rounded-xl bg-zinc-100" />
+      <div className="mx-auto h-3 w-full rounded bg-zinc-100" />
+      <div className="space-y-2"><div className="h-3 w-24 rounded bg-zinc-100" /><div className="h-[52px] rounded-xl bg-zinc-100" /></div>
       <div className="h-12 rounded-xl bg-zinc-200" />
     </div>
   );
@@ -93,7 +93,6 @@ export function SignInPage() {
     <Shell mode={redirect === "/checkout" ? "checkout" : "in"}>
       <Seo title="Sign in" noindex />
       <div data-testid="sign-in-page">
-        <ClerkLoading><FormSkeleton /></ClerkLoading>
         <SignIn fallback={<FormSkeleton />} routing="path" path="/sign-in" signUpUrl={toSignUp} withSignUp forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
       </div>
     </Shell>
@@ -106,7 +105,6 @@ export function SignUpPage() {
     <Shell mode={redirect === "/checkout" ? "checkout" : "up"}>
       <Seo title="Create account" noindex />
       <div data-testid="sign-up-page">
-        <ClerkLoading><FormSkeleton /></ClerkLoading>
         <SignUp fallback={<FormSkeleton />} routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl={redirect || undefined} appearance={authAppearance} />
       </div>
     </Shell>

@@ -27,3 +27,10 @@ export function nextDrop() {
   if (t <= d) t.setDate(t.getDate() + 7);
   return t;
 }
+
+// A badge that names a price ("₹749 DROP") is hidden once it disagrees with the live price, so the card never claims a stale deal.
+export const badgeText = (p) => {
+  const b = (p.badge || "").trim();
+  const m = b.match(/₹\s?([\d,]+)/);
+  return m && Number(m[1].replace(/,/g, "")) !== p.price ? "" : b;
+};

@@ -5,7 +5,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { toast } from "sonner";
 import { pub, useCachedGet } from "@/lib/api";
 import { useStore } from "@/lib/store";
-import { cdn, colorStock, inr, off, stockOf } from "@/lib/format";
+import { badgeText, cdn, colorStock, inr, off, stockOf } from "@/lib/format";
 import { usePresence, useProof } from "@/lib/proof";
 import { track } from "@/lib/analytics";
 import ProductRail from "@/components/product/ProductRail";
@@ -134,7 +134,7 @@ export default function Product() {
             {img === gallery.length && p.video
               ? <video data-testid="product-video" src={p.video} autoPlay muted loop playsInline controls className="h-full w-full object-cover" />
               : <img data-testid="product-main-image" src={cdn(gallery[img] || gallery[0], 1000)} alt={`${p.name}, photo ${img + 1}`} fetchPriority="high" draggable="false" className="h-full w-full object-cover" />}
-            {p.badge && <span className="absolute top-4 left-4 chip bg-[var(--brand)] text-white px-3 py-1.5">{p.badge}</span>}
+            {badgeText(p) && <span className="absolute top-4 left-4 chip bg-[var(--brand)] text-white px-3 py-1.5">{badgeText(p)}</span>}
           </div>
         </div>
 
