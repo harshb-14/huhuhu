@@ -1,8 +1,13 @@
-"""Customer-facing growth: referral codes and the student discount."""
+"""Customer-facing growth: referral codes, the student discount and pincode lookup."""
+import re
 import secrets
+import time
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
+import requests
 from fastapi import APIRouter, Depends, HTTPException, Query
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from pymongo.errors import DuplicateKeyError
 
@@ -84,3 +89,47 @@ async def student_verify(body: VerifyIn, member: dict = Depends(current_member))
         raise HTTPException(409, "That college email is already linked to another account.")
     await db.student_verifications.delete_many({"user_id": member["user_id"]})
     return {"verified": True, "code": offers.STUDENT_CODE, "expires_at": student["expires_at"]}
+
+
+# ---- pincode -> city and state (free India Post data via api.postalpincode.in), cached so one pincode is fetched once
+_PIN: dict = {}
+PIN_TTL, PIN_MISS_TTL, PIN_MAX = 30 * 86400, 600, 5000
+
+
+def _fetch_pin(pin: str):
+    r = requests.get(f"https://api.postalpincode.in/pincode/{pin}", timeout=6, headers={"User-Agent": "huhuhu-store"})
+    r.raise_for_status()
+    data = (r.json() or [{}])[0]
+    offices = data.get("PostOffice") or []
+    if data.get("Status") != "Success" or not offices:
+        return {"found": False}
+    rank = {"Head": 0, "Sub": 1, "Bran": 2}  # the main post office of a pincode names its city most reliably
+    top = min(offices, key=lambda o: (rank.get((o.get("BranchType") or "")[:4], 3), o.get("DeliveryStatus") != "Delivery"))
+    return {"found": True, "city": _city(top), "state": top.get("State", ""), "areas": [o["Name"].strip() for o in offices if o.get("DeliveryStatus") == "Delivery"][:6]}
+
+
+def _city(o: dict) -> str:
+    """District is usually the city, but India Post puts e.g. Bengaluru's south side in 'Bangalore Rural': prefer the postal division's name when it is the district's first word."""
+    district = re.sub(r"\(.*?\)", "", o.get("District") or "").strip()
+    division = re.sub(r"\b(North|South|East|West|Central|City|GPO|G\.P\.O\.|HQ|Rural|Urban|Town)\b", "", o.get("Division") or "", flags=re.I)
+    division = re.sub(r"\s+", " ", division).strip()
+    if division and district.lower().startswith(division.lower()):
+        return division.title()
+    return district.title()
+
+
+@router.get("/pincode/{pin}", dependencies=[Depends(rate_limit("pincode", 60, 600))])
+async def pincode_lookup(pin: str):
+    if not re.fullmatch(r"[1-9]\d{5}", pin):
+        raise HTTPException(400, "Pincode must be 6 digits")
+    hit = _PIN.get(pin)
+    if hit and hit[0] > time.time():
+        return hit[1]
+    try:
+        res = await run_in_threadpool(_fetch_pin, pin)
+    except Exception:  # the free service is occasionally down: the customer just types city and state
+        return {"found": False, "unavailable": True}
+    if len(_PIN) >= PIN_MAX:
+        _PIN.clear()
+    _PIN[pin] = (time.time() + (PIN_TTL if res["found"] else PIN_MISS_TTL), res)
+    return res

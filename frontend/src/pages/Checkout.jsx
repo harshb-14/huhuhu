@@ -4,7 +4,7 @@ import { Show, useUser } from "@clerk/react";
 import { Lock, Smartphone, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
-import { useAuthedApi, errMsg } from "@/lib/api";
+import { useAuthedApi, errMsg, pub } from "@/lib/api";
 import { inr } from "@/lib/format";
 import PaymentLogos from "@/components/common/PaymentLogos";
 import Totals from "@/components/cart/Totals";
@@ -27,8 +27,10 @@ const validate = (a) => {
 };
 
 const STATES = ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"];
+const ALIAS = { "andaman & nicobar islands": "Andaman and Nicobar Islands", "jammu & kashmir": "Jammu and Kashmir", "dadra & nagar haveli": "Dadra and Nagar Haveli and Daman and Diu", "daman & diu": "Dadra and Nagar Haveli and Daman and Diu", "dadra and nagar haveli": "Dadra and Nagar Haveli and Daman and Diu", orissa: "Odisha", pondicherry: "Puducherry", uttaranchal: "Uttarakhand" };
+const stateFrom = (raw) => { const k = String(raw || "").trim().toLowerCase().replace(/\s+/g, " "); return STATES.find((x) => x.toLowerCase() === k) || ALIAS[k] || ""; };
 const AUTOFILL = { name: "name", phone: "tel-national", email: "email", line1: "address-line1", line2: "address-line2", city: "address-level2", state: "address-level1", pincode: "postal-code" };
-const FIELDS = [["name", "Full name", "col-span-2"], ["phone", "10-digit mobile (for the courier)", ""], ["email", "Email (receipt + tracking)", ""], ["line1", "House no, street", "col-span-2"], ["line2", "Landmark (optional)", "col-span-2"], ["city", "City", ""], ["state", "State", ""], ["pincode", "Pincode", ""]];
+const FIELDS = [["name", "Full name", "col-span-2"], ["phone", "10-digit mobile (for the courier)", ""], ["email", "Email (receipt + tracking)", ""], ["line1", "House no, street", "col-span-2"], ["line2", "Landmark (optional)", "col-span-2"], ["pincode", "Pincode", ""], ["city", "City", ""], ["state", "State", "col-span-2"]];
 
 const loadRzp = () => new Promise((res) => {
   if (window.Razorpay) return res(true);
@@ -66,8 +68,24 @@ function CheckoutForm() {
   const nav = useNavigate();
   const [addr, setAddr] = useState(() => { const a = JSON.parse(localStorage.getItem("hu_addr") || "null"); return a ? { ...a, state: STATES.find((x) => x.toLowerCase() === String(a.state || "").trim().toLowerCase()) || "" } : { name: user?.fullName || "", phone: (user?.primaryPhoneNumber?.phoneNumber || "").replace(/\D/g, "").slice(-10), email: user?.primaryEmailAddress?.emailAddress || "", line1: "", line2: "", city: "", state: "", pincode: "" }; });
   const [busy, setBusy] = useState(false);
+  const [pin, setPin] = useState(null);  // pincode lookup: null | "loading" | {city, state} | "none"
+  const cityTyped = useRef(!!addr.city);  // once the customer types their own city we never overwrite it
   const [errors, setErrors] = useState({});
   const [optIn, setOptIn] = useState(false);
+  // Free India Post lookup: a valid pincode fills in city and state.
+  useEffect(() => {
+    if (!/^[1-9]\d{5}$/.test(addr.pincode)) { setPin(null); return; }
+    let live = true; setPin("loading");
+    pub.get(`/pincode/${addr.pincode}`).then(({ data }) => {
+      if (!live) return;
+      const state = stateFrom(data.state);
+      if (!data.found) return setPin("none");
+      setPin({ city: data.city, state });
+      setAddr((a) => ({ ...a, state: state || a.state, city: cityTyped.current && a.city.trim() ? a.city : data.city }));
+      setErrors((x) => ({ ...x, city: undefined, state: undefined }));
+    }).catch(() => live && setPin("none"));
+    return () => { live = false; };
+  }, [addr.pincode]);
   const ready = config.razorpay_enabled;
   const sent = useRef(false);
   useEffect(() => { if (!sent.current && quote.total > 0) { sent.current = true; track("begin_checkout", { value: quote.total }); } }, [quote.total]);
@@ -110,18 +128,20 @@ function CheckoutForm() {
         <div className="grid grid-cols-2 gap-3">
           {FIELDS.map(([k, label, span]) => (
             <div key={k} className={span}>
+              <label htmlFor={`addr-${k}`} className="chip text-zinc-500 block mb-1">{label}</label>
               {k === "state" ? (
-                <select data-testid="address-state" name="state" autoComplete="address-level1" aria-invalid={!!errors.state} value={addr.state}
+                <select id="addr-state" data-testid="address-state" name="state" autoComplete="address-level1" aria-invalid={!!errors.state} value={addr.state}
                   onChange={(e) => { setAddr({ ...addr, state: e.target.value }); if (errors.state) setErrors({ ...errors, state: undefined }); }}
                   className={`field h-12 w-full ${addr.state ? "" : "text-zinc-400"} ${errors.state ? "border-red-500" : ""}`}>
                   <option value="">State</option>
                   {STATES.map((st) => <option key={st} value={st}>{st}</option>)}
                 </select>
-              ) : <input data-testid={`address-${k}`} name={k} autoComplete={AUTOFILL[k]} enterKeyHint={k === "pincode" ? "done" : "next"} aria-invalid={!!errors[k]} type={k === "email" ? "email" : "text"} inputMode={k === "phone" || k === "pincode" ? "numeric" : undefined}
+              ) : <input id={`addr-${k}`} data-testid={`address-${k}`} name={k} autoComplete={AUTOFILL[k]} enterKeyHint={k === "pincode" ? "done" : "next"} aria-invalid={!!errors[k]} type={k === "email" ? "email" : "text"} inputMode={k === "phone" || k === "pincode" ? "numeric" : undefined}
                 maxLength={k === "phone" ? 10 : k === "pincode" ? 6 : 120} value={addr[k]} placeholder={label}
-                onChange={(e) => { setAddr({ ...addr, [k]: e.target.value }); if (errors[k]) setErrors({ ...errors, [k]: undefined }); }}
+                onChange={(e) => { if (k === "city") cityTyped.current = !!e.target.value.trim(); setAddr({ ...addr, [k]: e.target.value }); if (errors[k]) setErrors({ ...errors, [k]: undefined }); }}
                 onBlur={() => { const m = validate(addr)[k]; setErrors((x) => ({ ...x, [k]: m })); }}
                 className={`field h-12 w-full ${errors[k] ? "border-red-500 focus:border-red-600" : ""}`} />}
+              {k === "pincode" && !errors.pincode && pin && <p data-testid="pincode-hint" className={`text-xs mt-1 ${pin === "none" ? "text-zinc-500" : "text-green-700"}`}>{pin === "loading" ? "Finding your city…" : pin === "none" ? "Couldn't look this up. Type your city and pick your state." : `✓ ${pin.city}${pin.state ? `, ${pin.state}` : ""}`}</p>}
               {errors[k] && <p data-testid={`error-${k}`} className="text-xs text-red-600 mt-1">{errors[k]}</p>}
             </div>
           ))}
