@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, Link } from "react-router-dom";
 import { Show, useUser } from "@clerk/react";
-import { Lock, Smartphone, ShieldCheck, RotateCcw, LifeBuoy, EyeOff } from "lucide-react";
+import { Lock, Smartphone, ShieldCheck, RotateCcw, LifeBuoy } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { useAuthedApi, errMsg, pub } from "@/lib/api";
@@ -168,19 +168,12 @@ function CheckoutForm() {
         <button data-testid="place-order-btn" disabled={busy || !ready} className="btn-red w-full h-16 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
           <Lock size={16} />{busy ? "Opening secure payment..." : `Pay securely · ${inr(quote.total)}`}
         </button>
-        <p className="text-center text-xs text-zinc-500 mt-3">You'll confirm in your UPI app or bank. We never see your PIN, card number or OTP.</p>
+        <p className="text-center text-xs text-zinc-600 mt-3 flex items-center justify-center gap-1.5"><Lock size={12} aria-hidden="true" />Paid in Razorpay's secure window. We never see your card, PIN or OTP.</p>
       </div>
-      <ul data-testid="pay-assurance" className="grid sm:grid-cols-3 gap-3">
-        {[[EyeOff, "Your payment details stay private", "Payment happens in Razorpay's secure window. HuHuHu never sees or stores your card or UPI details.", null],
-          [RotateCcw, "Wrong size? We'll sort it", "Exchange and refund rules are written in plain words.", ["/policies/returns", "Read the exchange policy"]],
-          [LifeBuoy, "Real people if anything goes wrong", "Raise a ticket and a human replies. Charged but no order email? Tell us and we fix it.", ["/support", "Get help"]]].map(([I, t, d, link]) => (
-          <li key={t} className="border border-zinc-200 p-4 bg-zinc-50">
-            <I size={20} className="text-green-700" aria-hidden="true" />
-            <p className="font-bold text-sm mt-2 leading-tight">{t}</p>
-            <p className="text-xs text-zinc-600 mt-1 leading-relaxed">{d}</p>
-            {link && <Link to={link[0]} target="_blank" className="text-xs font-semibold underline mt-2 inline-block hover:text-[var(--brand)]">{link[1]}</Link>}
-          </li>
-        ))}
+      <ul data-testid="pay-assurance" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-zinc-600 border-t border-zinc-200 pt-5">
+        <li className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-green-700" aria-hidden="true" />Receipt sent to your email</li>
+        <li className="flex items-center gap-1.5"><RotateCcw size={14} className="text-green-700" aria-hidden="true" /><Link to="/policies/returns" target="_blank" className="underline hover:text-[var(--brand)]">Easy exchange</Link></li>
+        <li className="flex items-center gap-1.5"><LifeBuoy size={14} className="text-green-700" aria-hidden="true" /><Link to="/support" target="_blank" className="underline hover:text-[var(--brand)]">Real human support</Link></li>
       </ul>
     </form>
   );
