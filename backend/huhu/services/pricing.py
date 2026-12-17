@@ -6,7 +6,8 @@ from typing import Optional
 def coupon_discount(c: Optional[dict], base: int) -> int:
     if not c or not c.get("active") or base < c.get("min_subtotal", 0):
         return 0
-    return min(base * c["value"] // 100 if c["type"] == "percent" else c["value"], base)
+    off = base * c["value"] // 100 if c["type"] == "percent" else c["value"]
+    return min(off, c.get("max_discount") or off, base)  # max_discount keeps a percent code from eating the margin on big bags
 
 
 def perk(c: dict) -> str:
@@ -140,8 +141,10 @@ def quote(lines: list, coupon: Optional[dict], code: Optional[str], s: dict, cam
     base = subtotal - combo - festival - look
     rest = sum(u[1] for u in left) - festival - look  # coupons only apply to items outside a combo
     bundled = len(left) < sum(l["qty"] for l in lines)
-    disc = coupon_discount(coupon, rest)
-    err = coupon_error(code, coupon, rest)
+    sale_on = bool(festival or look)
+    blocked_by_sale = bool(coupon and coupon.get("not_with_sale") and sale_on)  # a sale is already the discount; don't stack a second one
+    disc = 0 if blocked_by_sale else coupon_discount(coupon, rest)
+    err = "This code can't be used together with a sale price. Your sale price is already the better deal." if blocked_by_sale else coupon_error(code, coupon, rest)
     need = coupon.get("min_subtotal", 0) if code and coupon and coupon.get("active") and not disc else 0
     if need and bundled and rest >= need:
         err = "Coupons don't stack on combo items. They apply to the rest of your bag."

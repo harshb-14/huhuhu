@@ -85,8 +85,8 @@ COUPONS = [
     {"code": "HUHU100", "type": "flat", "value": 100, "min_subtotal": 1499, "active": True, "description": "₹100 off on ₹1,499+"},
     {"code": "FRIEND100", "type": "flat", "value": 100, "min_subtotal": 999, "active": True, "public": False, "requires": "referral", "first_order_only": True,
      "description": "₹100 off your first order, from a friend's invite"},
-    {"code": "STUDENT10", "type": "percent", "value": 10, "min_subtotal": 0, "active": True, "public": False, "requires": "student",
-     "description": "10% off for verified college students"},
+    {"code": "STUDENT10", "type": "percent", "value": 10, "min_subtotal": 799, "max_discount": 150, "not_with_sale": True, "active": True, "public": False, "requires": "student",
+     "description": "10% off (up to ₹150) for verified college students, on orders ₹799+"},
     {"code": "COMEBACK10", "type": "percent", "value": 10, "min_subtotal": 0, "active": True, "public": False, "description": "10% off, your bag missed you"},
 ]
 RETIRED_COUPONS = ["HUHU20", "FIRSTDROP", "GENZ10"]  # brief: no deep discounts at launch

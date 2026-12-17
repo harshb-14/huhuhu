@@ -25,7 +25,7 @@ function Verify() {
   if (me.verified) return (
     <div data-testid="student-ok" className="mt-8 border-2 border-green-600 p-6">
       <p className="font-semibold flex items-center gap-2"><GraduationCap size={18} />You're a verified student{me.email ? ` (${me.email})` : ""}.</p>
-      <p className="text-sm text-zinc-600 mt-2">Use <b className="font-mono">STUDENT10</b> in your bag for 10% off.</p>
+      <p className="text-sm text-zinc-600 mt-2">Use <b className="font-mono">STUDENT10</b> in your bag for 10% off, up to ₹150.</p>
       <button onClick={() => { setCouponCode("STUDENT10"); toast.success("STUDENT10 is in your bag"); }} className="btn-red px-6 py-3 mt-4">Put it in my bag</button>
     </div>
   );
@@ -50,10 +50,10 @@ function Verify() {
 export default function Student() {
   return (
     <div data-testid="student-page" className="max-w-[640px] mx-auto px-4 md:px-8 py-12">
-      <Seo title="Student discount: 10% off" description="Verify your college email and get 10% off every HuHuHu order for a year." />
+      <Seo title="Student discount: 10% off" description="Verify your college email and get 10% off (up to ₹150) on HuHuHu orders of ₹799+ for a year." />
       <p className="chip text-[var(--brand)]">Student discount</p>
       <h1 className="font-display text-5xl md:text-6xl uppercase mt-2">10% off.<br />Every order.</h1>
-      <p className="text-zinc-600 mt-4">Verify your college email once and STUDENT10 works on all your orders for a year. One college email per account. It can't be combined with another code.</p>
+      <p className="text-zinc-600 mt-4">Verify your college email once and STUDENT10 gives 10% off (up to ₹150) on orders of ₹799+ for a year. One college email per account. It works on single pieces, not together with combos, sale prices or another code.</p>
       <Show when="signed-in"><Verify /></Show>
       <Show when="signed-out"><Link to="/sign-in?redirect=/student" className="btn-red px-6 py-3 inline-block mt-8">Sign in to verify</Link></Show>
     </div>
