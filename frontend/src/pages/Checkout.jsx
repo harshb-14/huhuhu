@@ -71,7 +71,7 @@ function CheckoutForm() {
   const [pin, setPin] = useState(null);  // pincode lookup: null | "loading" | {city, state} | "none"
   const cityTyped = useRef(!!addr.city);  // once the customer types their own city we never overwrite it
   const [errors, setErrors] = useState({});
-  const [optIn, setOptIn] = useState(false);
+  const [optIn, setOptIn] = useState(true);  // pre-ticked by the store owner's decision; the customer can untick it
   // Free India Post lookup: a valid pincode fills in city and state.
   useEffect(() => {
     if (!/^[1-9]\d{5}$/.test(addr.pincode)) { setPin(null); return; }
