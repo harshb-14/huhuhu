@@ -7,7 +7,7 @@ from ..db import db, log, now_iso
 from . import notify, offers
 from . import templates as t
 
-REWARD_VALUE, REWARD_MIN, REWARD_DAYS = 100, 999, 90
+REWARD_VALUE, REWARD_MIN, REWARD_DAYS = 100, 1299, 90
 
 
 def max_rewards() -> int:

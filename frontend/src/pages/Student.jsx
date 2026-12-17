@@ -20,12 +20,12 @@ function Verify() {
   useEffect(() => { api("get", "/student/me").then(setMe).catch(() => setMe({ verified: false })); }, [api]);
   const run = async (fn) => { setBusy(true); try { await fn(); } catch (e) { toast.error(msg(e)); } finally { setBusy(false); } };
   const start = (e) => { e.preventDefault(); run(async () => { await api("post", "/student/start", { email }); setStep("code"); toast.success("Code sent. Check your college inbox."); }); };
-  const verify = (e) => { e.preventDefault(); run(async () => { const r = await api("post", "/student/verify", { code }); setMe({ verified: true, email, expires_at: r.expires_at }); setCouponCode(r.code); toast.success("You're verified. 10% off is in your bag."); }); };
+  const verify = (e) => { e.preventDefault(); run(async () => { const r = await api("post", "/student/verify", { code }); setMe({ verified: true, email, expires_at: r.expires_at }); setCouponCode(r.code); toast.success("You're verified. ₹100 off is in your bag."); }); };
   if (!me) return <div className="h-32 bg-zinc-100 animate-pulse mt-8" />;
   if (me.verified) return (
     <div data-testid="student-ok" className="mt-8 border-2 border-green-600 p-6">
       <p className="font-semibold flex items-center gap-2"><GraduationCap size={18} />You're a verified student{me.email ? ` (${me.email})` : ""}.</p>
-      <p className="text-sm text-zinc-600 mt-2">Use <b className="font-mono">STUDENT10</b> in your bag for 10% off, up to ₹150.</p>
+      <p className="text-sm text-zinc-600 mt-2">Use <b className="font-mono">STUDENT10</b> in your bag for ₹100 off orders of ₹999+.</p>
       <button onClick={() => { setCouponCode("STUDENT10"); toast.success("STUDENT10 is in your bag"); }} className="btn-red px-6 py-3 mt-4">Put it in my bag</button>
     </div>
   );
@@ -50,10 +50,10 @@ function Verify() {
 export default function Student() {
   return (
     <div data-testid="student-page" className="max-w-[640px] mx-auto px-4 md:px-8 py-12">
-      <Seo title="Student discount: 10% off" description="Verify your college email and get 10% off (up to ₹150) on HuHuHu orders of ₹799+ for a year." />
+      <Seo title="Student discount: ₹100 off" description="Verify your college email and get ₹100 off HuHuHu orders of ₹999+ for a year." />
       <p className="chip text-[var(--brand)]">Student discount</p>
-      <h1 className="font-display text-5xl md:text-6xl uppercase mt-2">10% off.<br />Every order.</h1>
-      <p className="text-zinc-600 mt-4">Verify your college email once and STUDENT10 gives 10% off (up to ₹150) on orders of ₹799+ for a year. One college email per account. It works on single pieces, not together with combos, sale prices or another code.</p>
+      <h1 className="font-display text-5xl md:text-6xl uppercase mt-2">₹100 off.<br />Every order.</h1>
+      <p className="text-zinc-600 mt-4">Verify your college email once and STUDENT10 gives ₹100 off orders of ₹999+ for a year. One college email per account. It works on single pieces, not together with combos, sale prices or another code.</p>
       <Show when="signed-in"><Verify /></Show>
       <Show when="signed-out"><Link to="/sign-in?redirect=/student" className="btn-red px-6 py-3 inline-block mt-8">Sign in to verify</Link></Show>
     </div>
