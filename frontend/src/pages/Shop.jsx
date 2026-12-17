@@ -22,7 +22,7 @@ function Banner({ col }) {
   return (
     <div className="relative overflow-hidden bg-zinc-950 text-white mb-8 grid md:grid-cols-2 md:h-[380px]">
       <div className="p-8 md:p-12 flex flex-col justify-center md:h-[380px]">
-        <p className="chip text-[var(--brand)]">The story</p>
+        <p className="chip text-[var(--fest-gold)]">The story</p>
         <h1 data-testid="shop-title" className="font-display text-4xl sm:text-5xl md:text-7xl uppercase leading-none mt-3">{col.title}</h1>
         <p className="text-white/80 mt-5 max-w-md leading-relaxed">{col.story}</p>
       </div>

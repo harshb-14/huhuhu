@@ -20,7 +20,7 @@ export default function InstaFeed() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {posts.slice(0, 8).map((p, i) => (
           <Reveal key={p.id} delay={(i % 4) * 80} className={i % 2 ? "md:mt-10" : ""}>
-            <article data-testid={`insta-post-${i}`} className={`group relative overflow-hidden bg-zinc-100 ${p.products.length ? "cursor-pointer" : ""}`}
+            <div data-testid={`insta-post-${i}`} className={`group relative overflow-hidden bg-zinc-100 ${p.products.length ? "cursor-pointer" : ""}`}
               onClick={() => p.products.length && setOpen(p)} role={p.products.length ? "button" : undefined} tabIndex={p.products.length ? 0 : undefined}
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && p.products.length && (e.preventDefault(), setOpen(p))}
               aria-label={p.products.length ? `Shop ${p.handle}'s post, ${p.products.length} pieces` : undefined}>
@@ -38,7 +38,7 @@ export default function InstaFeed() {
                   <span className="hidden sm:flex -space-x-2">{p.products.slice(0, 3).map((x) => <img key={x.slug} src={cdn(x.images[0], 80)} alt="" className="h-8 w-8 rounded-full object-cover border-2 border-white" />)}</span>
                 </div>
               )}
-            </article>
+            </div>
           </Reveal>
         ))}
       </div>

@@ -227,7 +227,7 @@ export default function Product() {
           </div>
           {p.story && (
             <div data-testid="product-story" className="mt-6 bg-zinc-950 text-white p-5">
-              <p className="chip text-[var(--brand)] flex items-center gap-2"><BookOpen size={12} />The story behind it</p>
+              <p className="chip text-[var(--fest-gold)] flex items-center gap-2"><BookOpen size={12} />The story behind it</p>
               <p className="mt-2 leading-relaxed text-sm text-white/90">{p.story}</p>
             </div>
           )}

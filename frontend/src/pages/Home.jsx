@@ -157,7 +157,7 @@ function Club() {
             </>
           )}
         </form>
-        <p className="text-xs text-white/80 md:col-start-2 -mt-4">You'll get drops and offers by email. Unsubscribe in one tap, any time.</p>
+        <p className="text-xs text-white/90 md:col-start-2 -mt-4">You'll get drops and offers by email. Unsubscribe in one tap, any time.</p>
       </div>
     </section>
   );
@@ -187,11 +187,11 @@ function Combos() {
       {config.combos.map((c, i) => (
         <Reveal key={c.id} delay={i * 120} className="h-full shrink-0 w-[82%] sm:w-[60%] md:w-auto snap-start">
           <Link to={c.collection ? `/collections/${c.collection}` : `/shop?category=${c.category}`} data-testid={`combo-${c.id}`} className={`group h-full flex flex-col items-start relative overflow-hidden p-6 md:p-10 border-2 border-zinc-900 lift ${i % 2 ? "bg-zinc-950 text-white" : "bg-[var(--brand)] text-white"}`}>
-            <p className="chip opacity-80">Combo deal · auto-applied in bag</p>
+            <p className="chip opacity-95">Combo deal · auto-applied in bag</p>
             <p className="font-display text-4xl md:text-6xl uppercase leading-none mt-3">{c.title}</p>
             <p className="mt-4 text-sm opacity-90 flex-1">Mix any designs, colours & sizes. Best prices picked automatically.</p>
             <span className="inline-flex items-center gap-2 mt-6 chip bg-white text-black px-4 py-2.5 group-hover:gap-3 transition-[gap]">Build my combo <ArrowUpRight size={14} /></span>
-            <span className="absolute -right-6 -bottom-8 font-display text-[10rem] leading-none opacity-10 select-none">{c.qty}×</span>
+            <span aria-hidden="true" className="absolute -right-6 -bottom-8 font-display text-[10rem] leading-none opacity-10 select-none">{c.qty}×</span>
           </Link>
         </Reveal>
       ))}

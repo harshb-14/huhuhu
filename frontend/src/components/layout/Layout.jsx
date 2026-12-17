@@ -95,9 +95,9 @@ export default function Layout() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900 [overflow-x:clip]">
       <BootGate />
-      <AnnouncementBar />
+      <aside aria-label="Store announcements"><AnnouncementBar /></aside>
       <Header />
-      <FestStrip home={pathname === "/"} />
+      <aside aria-label="Current sale"><FestStrip home={pathname === "/"} /></aside>
       <main key={pathname} className="flex-1 page-in"><ErrorBoundary><Outlet /></ErrorBoundary></main>
       <Footer />
       {/^\/(fit-builder|product\/)/.test(pathname) && <div aria-hidden="true" className="h-24 md:hidden" />}

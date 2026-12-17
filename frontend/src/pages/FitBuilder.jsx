@@ -22,12 +22,12 @@ function Picker({ title, items, value, onPick, testid }) {
       <div className="flex items-start gap-2 overflow-x-auto no-scrollbar snap-x -mx-4 px-4 md:mx-0 md:px-0 pb-1">
         {items.map((p) => (
           <button key={p.id} type="button" data-testid={`${testid}-${p.slug}`} onClick={() => onPick(p)} aria-pressed={value?.id === p.id}
-            className={`snap-start shrink-0 w-[92px] text-left transition-opacity ${value?.id === p.id ? "" : "opacity-70 hover:opacity-100"}`}>
+            className="group snap-start shrink-0 w-[92px] text-left">
             <span className={`block w-[92px] h-[115px] overflow-hidden bg-zinc-100 border-2 ${value?.id === p.id ? "border-black" : "border-transparent"}`}>
-              <img src={cdn(p.images[0], 200)} alt="" loading="lazy" decoding="async" width="92" height="115" className="h-full w-full object-cover" />
+              <img src={cdn(p.images[0], 200)} alt="" loading="lazy" decoding="async" width="92" height="115" className={`h-full w-full object-cover transition-opacity ${value?.id === p.id ? "" : "opacity-70 group-hover:opacity-100"}`} />
             </span>
             <span className="block text-[11px] font-bold mt-1 line-clamp-1">{p.name}</span>
-            <span className="block font-mono text-[11px] text-zinc-500">{inr(p.price)}</span>
+            <span className="block font-mono text-[11px] text-zinc-600">{inr(p.price)}</span>
           </button>
         ))}
       </div>

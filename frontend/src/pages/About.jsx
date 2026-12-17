@@ -45,7 +45,7 @@ export default function About() {
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-6">{CHAPTERS.map(Chapter)}</div>
       <section className="max-w-[1400px] mx-auto px-4 md:px-8 pb-6">
         <div className="bg-[var(--brand)] text-white p-8 md:p-12 grid md:grid-cols-[minmax(0,1fr)_auto] gap-6 items-end">
-          <div><p className="font-display text-3xl md:text-5xl uppercase leading-none">Come say hi</p><p className="text-white/85 mt-3 max-w-lg">Follow the story, tag us in your fits, or raise a ticket if anything's not right. Fair warning: chill vibes only.</p></div>
+          <div><p className="font-display text-3xl md:text-5xl uppercase leading-none">Come say hi</p><p className="text-white/95 mt-3 max-w-lg">Follow the story, tag us in your fits, or raise a ticket if anything's not right. Fair warning: chill vibes only.</p></div>
           <div className="flex flex-wrap items-center gap-3">
             <Socials testid="about-socials" dark always />
             <Link to="/shop?tag=trending" data-testid="about-shop-btn" className="h-11 px-5 bg-white text-black chip flex items-center gap-2">Shop the story <ArrowUpRight size={14} /></Link>
