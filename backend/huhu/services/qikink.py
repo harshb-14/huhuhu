@@ -206,18 +206,30 @@ async def create_order(payload: dict) -> int:
     return int(data["order_id"])
 
 
-async def fetch_order(order_id: int) -> Optional[dict]:
-    """Current status/tracking of one order, or None if Qikink doesn't know it."""
-    r = await _request("GET", "/api/order", params={"id": order_id})
-    data = r.json()
-    rows = data.get("data") if isinstance(data, dict) and "data" in data else data
-    row = (rows[0] if rows else None) if isinstance(rows, list) else (rows or None)
-    if not row:
-        return None
+def _summary(row: dict) -> dict:
     ship = row.get("shipping") or {}
     awb = ship.get("awb") or None
     return {"qikink_status": row.get("status") or "", "awb": awb, "courier": ship.get("courier_provider_name"),
             "tracking_link": ship.get("tracking_link") if awb else None, "delivered_on": row.get("delivered_on")}
+
+
+async def fetch_order(order_id: int, number: str = "") -> Optional[dict]:
+    """Current status/tracking of one order, or None if Qikink doesn't know it.
+    Looks it up by our order number (live: GET /api/order/list); the sandbox has no list endpoint, so it falls back to the legacy by-id call."""
+    if number:
+        try:
+            r = await _request("GET", "/api/order/list", params={"order_reference_no": number})
+            rows = r.json().get("data") or []
+            mine = [x for x in rows if str(x.get("number", "")).split("_")[-1] == number or x.get("number") == number]
+            return _summary(mine[0]) if mine else None
+        except QikinkError as e:
+            if e.retryable:
+                raise
+    r = await _request("GET", "/api/order", params={"id": order_id})
+    data = r.json()
+    rows = data.get("data") if isinstance(data, dict) and "data" in data else data
+    row = (rows[0] if rows else None) if isinstance(rows, list) else (rows or None)
+    return _summary(row) if row else None
 
 
 # ---- status mapping ---------------------------------------------------------------

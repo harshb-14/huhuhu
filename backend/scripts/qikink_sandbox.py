@@ -28,7 +28,7 @@ async def main():
     print("sending", order["order_number"], "->", qikink.base_url())
     qid = await qikink.create_order(payload)
     print("created at Qikink: order_id", qid)
-    print("status:", await qikink.fetch_order(qid))
+    print("status:", await qikink.fetch_order(qid, order["order_number"]))
 
 
 asyncio.run(main())

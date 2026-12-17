@@ -41,7 +41,7 @@ async def send(order_id: str) -> dict:
 async def sync(order: dict) -> dict:
     """Pull one order's status from Qikink and apply it (forward moves only; customer emailed on shipped/delivered)."""
     f = order.get("fulfilment") or {}
-    info = await qikink.fetch_order(f["qikink_order_id"])
+    info = await qikink.fetch_order(f["qikink_order_id"], order["order_number"])
     if info is None:
         return order
     stage, note = qikink.map_status(info["qikink_status"])

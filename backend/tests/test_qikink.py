@@ -117,8 +117,23 @@ class Http(unittest.TestCase):
             return httpx.Response(200, json=[{"status": "Picked Up", "shipping": {"awb": "A1", "courier_provider_name": "Delhivery", "tracking_link": "https://t/A1"}}])
 
         mock(h)
-        info = run(qikink.fetch_order(5))
+        info = run(qikink.fetch_order(5))  # no order number: legacy by-id path
         self.assertEqual((info["awb"], info["courier"], info["qikink_status"]), ("A1", "Delhivery", "Picked Up"))
+
+    def test_lookup_by_order_number_uses_list_and_matches_exactly(self):
+        def h(req):
+            if req.url.path == "/api/token":
+                return httpx.Response(200, json={"Accesstoken": "t", "expires_in": 3600})
+            self.assertEqual(req.url.path, "/api/order/list")
+            return httpx.Response(200, json={"success": True, "data": [
+                {"number": "HU12345678X", "status": "Live", "shipping": {}},
+                {"number": "1001_HU12345678", "status": "Delivered", "shipping": {"awb": "Z9", "courier_provider_name": "Xpress", "tracking_link": "https://t/Z9"}}]})
+
+        mock(h)
+        info = run(qikink.fetch_order(1, "HU12345678"))
+        self.assertEqual((info["qikink_status"], info["awb"]), ("Delivered", "Z9"))
+        mock(lambda req: httpx.Response(200, json={"order_id": 1}) if req.url.path == "/api/token" else httpx.Response(200, json={"data": []}))
+        qikink._token.update(value="", exp=0)
 
 
 if __name__ == "__main__":
